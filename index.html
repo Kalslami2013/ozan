@@ -67,7 +67,7 @@ h1,h2,h3{margin:0;text-wrap:balance;line-height:1.35}
 
 /* nav */
 .nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
-.nav-in{max-width:880px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+.nav-in{max-width:880px;margin:0 auto;display:grid;grid-template-columns:repeat(7,1fr)}
 .nav button{border:0;background:none;padding:8px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);font-weight:500}
 .nav button svg{width:22px;height:22px}
 .nav button[aria-current="page"]{color:var(--cobalt)}
@@ -309,6 +309,55 @@ td.tr{text-align:left;font-weight:600}
 @media (prefers-reduced-motion: reduce){.mic-ring{animation:none!important}}
 .voice-lbl{font-weight:600}
 .voice-msg{color:var(--muted);font-size:14px;max-width:46ch;text-align:center}
+/* dialogues: chat bubbles, man on the reader's right (start), woman on the left (end) */
+.dl-list{display:grid;gap:10px}
+.dl-item{display:flex;gap:12px;align-items:center;text-align:start;width:100%;border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:12px 14px}
+.dl-item .em{font-size:28px;line-height:1;flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--soft-cobalt)}
+.dl-item b{display:block;font-size:15.5px}
+.dl-item small{display:block;color:var(--muted);font-size:12.5px;line-height:1.5}
+.dl-item .st{margin-inline-start:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.dl-item.done{border-color:color-mix(in srgb,var(--good) 45%,var(--line))}
+.dl-head{display:flex;gap:12px;align-items:center}
+.dl-head .em{font-size:34px;line-height:1}
+.dl-who{display:flex;gap:8px;flex-wrap:wrap;font-size:13px}
+.dl-who span{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 10px;background:var(--card);border:1px solid var(--line)}
+.dl-who i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.dl-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.dl-steps button{border:1px solid var(--line);background:var(--card);border-radius:11px;padding:8px 4px;font-weight:600;font-size:14px;display:flex;flex-direction:column;align-items:center;line-height:1.3}
+.dl-steps button small{font-weight:400;color:var(--muted);font-size:11.5px}
+.dl-steps button[aria-pressed="true"]{background:var(--cobalt);border-color:var(--cobalt);color:var(--cobalt-ink)}
+.dl-steps button[aria-pressed="true"] small{color:inherit;opacity:.85}
+.dl-chat{display:grid;gap:10px}
+.bub{max-width:88%;border-radius:16px;padding:9px 12px;border:1px solid var(--line);background:var(--card);display:grid;gap:3px;position:relative;transition:box-shadow .2s,border-color .2s}
+.bub.m{justify-self:start;border-start-start-radius:5px;background:color-mix(in srgb,var(--cobalt) 7%,var(--card))}
+.bub.f{justify-self:end;border-start-end-radius:5px;background:color-mix(in srgb,var(--bole) 7%,var(--card))}
+.bub .who{font-size:11.5px;font-weight:600;display:flex;align-items:center;gap:6px}
+.bub.m .who{color:var(--cobalt)} .bub.f .who{color:var(--bole)}
+.bub .tl{font-family:var(--f-tr);direction:ltr;text-align:left;font-size:17px;line-height:1.5;font-weight:500}
+.bub .al{font-size:14px;color:var(--muted)}
+.bub .row2{display:flex;gap:8px;align-items:flex-start}
+.bub .row2 .speak{width:30px;height:30px;margin-top:2px}
+.bub.on{border-color:var(--turq);box-shadow:0 0 0 3px color-mix(in srgb,var(--turq) 25%,transparent)}
+.bub.me{border-style:dashed}
+.bub .wd{cursor:pointer;border-radius:5px;padding:0 1px;border-bottom:1px dotted color-mix(in srgb,var(--muted) 60%,transparent)}
+.bub .wd:hover,.bub .wd.sel{background:var(--soft-gold)}
+.bub .rv{border:0;background:none;color:var(--muted);font-size:12.5px;padding:0;text-align:start;text-decoration:underline dotted}
+:root[data-theme="dark"] .bub.m .who{color:#9DBBF5}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .bub.m .who{color:#9DBBF5}}
+.dl-word{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:35;width:min(92vw,420px);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:flex;gap:12px;align-items:center}
+.dl-word .w{font-family:var(--f-tr);font-size:21px;font-weight:600;direction:ltr}
+.dl-word .m{font-size:15px}
+.dl-word .x{margin-inline-start:auto;border:0;background:none;font-size:20px;color:var(--muted);padding:2px 6px}
+@media (min-width:860px){.dl-word{bottom:24px}}
+.dl-turn{border:2px solid var(--turq);border-radius:16px;padding:14px;display:grid;gap:10px;background:color-mix(in srgb,var(--turq) 6%,var(--card))}
+.dl-turn .tl{font-family:var(--f-tr);direction:ltr;text-align:left;font-size:20px;font-weight:600;line-height:1.5}
+.dl-turn .tl .ok{color:var(--good)} .dl-turn .tl .no{color:var(--bad);text-decoration:underline wavy}
+.dl-mic{width:74px;height:74px;border-radius:50%;border:0;background:var(--turq);color:#fff;display:grid;place-items:center;justify-self:center;box-shadow:0 6px 18px color-mix(in srgb,var(--turq) 40%,transparent)}
+.dl-mic svg{width:32px;height:32px}
+.dl-mic.rec{background:var(--bole);animation:dlpulse 1.1s infinite}
+@keyframes dlpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.dl-score{font-family:var(--f-tr);font-size:30px;font-weight:700;text-align:center}
+.dl-heard{font-family:var(--f-tr);text-align:center;color:var(--muted);font-size:15px;min-height:1.5em}
 </style>
 
 <header class="top">
@@ -350,6 +399,7 @@ const IC={
   book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v15h-6a2 2 0 0 0-2 2 2 2 0 0 0-2-2H4z"/><path d="M12 5v16"/></svg>',
   cards:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/></svg>',
   target:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
+  talk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 4h11v8H7l-4 3z"/><path d="M17 8h4v9l-3-2.5h-7v-2.5"/></svg>',
   chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>',
   tool:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-3-3-6 0 0-6 3 3 8-8z" transform="scale(.92) translate(1 1)"/><path d="M4 20l5-5"/></svg>',
   spk:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
@@ -476,12 +526,12 @@ function ttsFail(){
   if(ttsFail.shown) return; ttsFail.shown=1;
   toast(IN_CLAUDE?"هذه الجملة بلا تسجيل صوتي. النطق الكامل لكل نص يعمل في نسخة أوزان المستقلة.":"تعذّر النطق. ثبّت صوتاً تركياً في إعدادات هاتفك (الإعدادات ← تسهيلات الاستخدام ← المحتوى المنطوق ← الأصوات ← التركية).",5000);
 }
-function deviceSpeak(text,tok){
+function deviceSpeak(text,tok,pitch){
   return new Promise(res=>{
     if(!TTS){ttsFail();return res();}
     try{
       const sy=speechSynthesis; if(!VOICES.length) loadVoices();
-      const u=new SpeechSynthesisUtterance(text); u.lang="tr-TR"; u.rate=S.rate||0.95;
+      const u=new SpeechSynthesisUtterance(text); u.lang="tr-TR"; u.rate=S.rate||0.95; if(pitch) u.pitch=pitch;
       const v=bestTrVoice(); if(v) u.voice=v;
       let started=false;
       u.onstart=()=>{started=true;}; u.onend=()=>res(); u.onerror=e=>{ if(e&&e.error!=="interrupted"&&e.error!=="canceled") ttsFail(); res(); };
@@ -2158,11 +2208,12 @@ const mastered=()=>Object.values(S.cards).filter(c=>c.box>=3).length;
 const dueCount=()=>{const d=dayNum();return Object.values(S.cards).filter(c=>c.due<=d).length;};
 
 /* ================= router ================= */
-const TABS=[["home","الرئيسية","home"],["lessons","الدروس","book"],["vocab","المفردات","cards"],["practice","التمارين","target"],["tutor","المعلّم","chat"],["tools","الأدوات","tool"]];
+const TABS=[["home","الرئيسية","home"],["lessons","الدروس","book"],["dialogs","حوارات","talk"],["vocab","المفردات","cards"],["practice","التمارين","target"],["tutor","المعلّم","chat"],["tools","الأدوات","tool"]];
 let cur={view:"home",arg:null};
-function go(view,arg){cur={view,arg:arg??null}; try{history.replaceState(null,"","#"+view);}catch(e){} render(); window.scrollTo({top:0});}
+function go(view,arg){if(DL.run||DL.sr||DL.rec) dlgStop(); cur={view,arg:arg??null}; try{history.replaceState(null,"","#"+view);}catch(e){} render(); window.scrollTo({top:0});}
 function navRender(){
   $("#nav").innerHTML=TABS.map(([k,l,i])=>`<button data-go="${k}" ${cur.view===k?'aria-current="page"':""}>${IC[i]}<span>${l}</span></button>`).join("");
+  if(cur.view==="dialog"){const b=$('#nav [data-go="dialogs"]'); if(b) b.setAttribute("aria-current","page");}
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]"); if(b){go(b.dataset.go,b.dataset.arg);}});
 $("#brand").onclick=()=>go("home"); $("#setBtn").onclick=()=>go("settings"); $("#srchBtn").onclick=()=>go("search");
@@ -2170,7 +2221,7 @@ $("#brand").onclick=()=>go("home"); $("#setBtn").onclick=()=>go("settings"); $("
 function render(){
   navRender(); hdr();
   const m=$("#main");
-  const v={home:vHome,lessons:vLessons,lesson:vLesson,unit:vUnit,vocab:vVocab,practice:vPractice,tutor:vTutor,tools:vTools,settings:vSettings,vatan:vVatan,search:vSearch}[cur.view]||vHome;
+  const v={home:vHome,lessons:vLessons,lesson:vLesson,unit:vUnit,vocab:vVocab,practice:vPractice,tutor:vTutor,dialogs:vDialogs,dialog:vDialog,tools:vTools,settings:vSettings,vatan:vVatan,search:vSearch}[cur.view]||vHome;
   m.innerHTML=""; const el=document.createElement("div"); el.className="view"; m.appendChild(el); v(el);
 }
 
@@ -2206,6 +2257,11 @@ function vHome(el){
   <button class="action" data-go="lesson" data-arg="${next.id}">
     <div class="ic" style="background:var(--soft-cobalt);color:var(--cobalt)">${IC.book}</div>
     <div style="min-width:0"><span>${doneN===LESSONS.length?"راجع درساً":"الدرس التالي"} · ${next.lvl}</span><b>${esc(next.t)}</b><span class="tr">${esc(next.tt)}</span></div>
+  </button>
+
+  <button class="action" data-go="dialogs">
+    <div class="ic" style="background:var(--soft-turq);color:var(--turq)">${IC.talk}</div>
+    <div style="min-width:0"><span>جديد · ${DLGS.length} حواراً بصوتين</span><b>حوارات من حياتك في إسطنبول</b><span>استمع إلى تركيَّين يتحدثان، وافهم كل كلمة، ثم خذ دوراً وتكلّم</span></div>
   </button>
 
   <button class="action" data-go="vatan">
@@ -2790,6 +2846,559 @@ function vzQuiz(el){
   const n=$("#vqN",el); if(n) n.onclick=()=>{delete kn[id];save();Q.i++;Q.show=false;render();};
 }
 
+const DLGS=[
+{id:"kafe",em:"☕",lvl:"A1",t:"في المقهى",tt:"Kafede",d:"تطلب شاياً وبوغاتشا وتدفع الحساب",r:{m:["Müşteri","الزبون"],f:["Garson","النادلة"]},L:[
+["f","Hoş geldiniz! Buyurun, ne alırsınız?","أهلاً بك! تفضّل، ماذا تطلب؟"],
+["m","Merhaba. Bir çay, lütfen.","مرحباً. شاي واحد من فضلك."],
+["f","Açık mı olsun, demli mi?","تريده خفيفاً أم ثقيلاً؟"],
+["m","Demli olsun. Şekersiz, lütfen.","ليكن ثقيلاً. بلا سكر من فضلك."],
+["f","Yanında bir şey ister misiniz? Simit ve poğaça var.","هل تريد شيئاً معه؟ عندنا سميت وبوغاتشا."],
+["m","Bir peynirli poğaça alayım.","سآخذ بوغاتشا بالجبن."],
+["f","Tabii. Başka bir şey?","طبعاً. شيء آخر؟"],
+["m","Hayır, teşekkürler. Hesap ne kadar?","لا، شكراً. كم الحساب؟"],
+["f","Çay yirmi lira, poğaça otuz lira. Toplam elli lira.","الشاي عشرون ليرة والبوغاتشا ثلاثون. المجموع خمسون ليرة."],
+["m","Kartla ödeyebilir miyim?","هل يمكنني الدفع بالبطاقة؟"],
+["f","Tabii, buyurun. Afiyet olsun!","طبعاً، تفضّل. بالعافية!"]]},
+
+{id:"bakkal",em:"🛒",lvl:"A1",t:"عند البقّال",tt:"Bakkalda",d:"تشترين خبزاً وحليباً وبيضاً",r:{m:["Bakkal","البقّال"],f:["Müşteri","الزبونة"]},L:[
+["f","Kolay gelsin!","يعطيك العافية!"],
+["m","Sağ olun, hoş geldiniz. Buyurun.","شكراً، أهلاً بك. تفضّلي."],
+["f","Ekmek var mı?","هل يوجد خبز؟"],
+["m","Var. Kaç tane istiyorsunuz?","يوجد. كم رغيفاً تريدين؟"],
+["f","İki ekmek, bir de süt, lütfen.","رغيفان، وحليب أيضاً من فضلك."],
+["m","Süt tam yağlı mı, yarım yağlı mı?","الحليب كامل الدسم أم نصف دسم؟"],
+["f","Yarım yağlı. On tane de yumurta alayım.","نصف دسم. وسآخذ عشر بيضات أيضاً."],
+["m","Başka bir şey?","شيء آخر؟"],
+["f","Bu kadar. Bir poşet de lütfen.","هذا كل شيء. وكيس من فضلك."],
+["m","Hepsi yüz altmış beş lira.","الكل مئة وخمس وستون ليرة."],
+["f","Buyurun. İyi günler.","تفضّل. يوماً سعيداً."],
+["m","Güle güle, yine bekleriz.","مع السلامة، ننتظرك مرة أخرى."]]},
+
+{id:"komsu",em:"🏠",lvl:"A1",t:"الجارة الجديدة",tt:"Yeni komşu",d:"تتعرّف إلى جارتك وتعرّفها بنفسك",r:{m:["Kamal","كمال"],f:["Ayşe Hanım","السيدة عائشة"]},L:[
+["f","Merhaba! Yeni mi taşındınız?","مرحباً! هل انتقلتم حديثاً؟"],
+["m","Merhaba. Evet, geçen hafta taşındık. Ben Kamal.","مرحباً. نعم، انتقلنا الأسبوع الماضي. أنا كمال."],
+["f","Memnun oldum, ben Ayşe. Karşı dairede oturuyorum.","تشرّفت، أنا عائشة. أسكن في الشقة المقابلة."],
+["m","Ben de memnun oldum, Ayşe Hanım.","وأنا تشرّفت أيضاً يا سيدة عائشة."],
+["f","Nerelisiniz?","من أين أنت؟"],
+["m","Yemenliyim. Gazeteciyim, İstanbul'da çalışıyorum.","أنا يمني. أنا صحفي، أعمل في إسطنبول."],
+["f","Ne güzel! Türkçeniz de iyi.","رائع! وتركيتك جيدة أيضاً."],
+["m","Teşekkür ederim, yeni öğreniyorum.","شكراً لك، أتعلّمها حديثاً."],
+["f","Bir şeye ihtiyacınız olursa kapımı çalın.","إن احتجت شيئاً فاطرق بابي."],
+["m","Çok naziksiniz. Çöpler ne zaman toplanıyor?","أنتِ لطيفة جداً. متى تُجمع القمامة؟"],
+["f","Her akşam. Saat dokuzdan sonra kapının önüne koyabilirsiniz.","كل مساء. يمكنك وضعها أمام الباب بعد الساعة التاسعة."],
+["m","Teşekkürler. Bir gün çaya buyurun.","شكراً. تفضّلي عندنا يوماً لشرب الشاي."],
+["f","Mutlaka! Hayırlı olsun.","بالتأكيد! مبارك عليكم البيت."]]},
+
+{id:"yol",em:"🧭",lvl:"A1",t:"السؤال عن الطريق",tt:"Yol sormak",d:"تسألين رجلاً في الشارع عن الطريق إلى الجامع",r:{m:["Yoldan geçen","المارّ"],f:["Soran","السائلة"]},L:[
+["f","Affedersiniz, bir şey sorabilir miyim?","عفواً، هل يمكنني أن أسأل عن شيء؟"],
+["m","Tabii, buyurun.","طبعاً، تفضّلي."],
+["f","Sultanahmet Camii'ne nasıl gidebilirim?","كيف أصل إلى جامع السلطان أحمد؟"],
+["m","Tramvayla gidebilirsiniz. Durak şurada, sağda.","يمكنك الذهاب بالترام. المحطة هناك، على اليمين."],
+["f","Yürüyerek uzak mı?","هل هو بعيد مشياً؟"],
+["m","Değil, on beş dakika kadar. Düz gidin, ikinci sokaktan sola dönün.","لا، نحو ربع ساعة. امشي مستقيماً، ثم انعطفي يساراً من الشارع الثاني."],
+["f","İkinci sokaktan sola. Sonra?","من الشارع الثاني يساراً. ثم؟"],
+["m","Sonra parkı geçin. Cami tam karşınızda.","ثم اعبري الحديقة. الجامع أمامك مباشرة."],
+["f","Çok teşekkür ederim.","شكراً جزيلاً."],
+["m","Rica ederim. İyi geziler!","عفواً. جولة ممتعة!"]]},
+
+{id:"taksi",em:"🚕",lvl:"A1",t:"في التاكسي",tt:"Takside",d:"تركبين التاكسي إلى تقسيم وتدفعين الأجرة",r:{m:["Taksici","السائق"],f:["Yolcu","الراكبة"]},L:[
+["m","İyi akşamlar. Nereye gidiyoruz?","مساء الخير. إلى أين نذهب؟"],
+["f","İyi akşamlar. Taksim'e, lütfen.","مساء الخير. إلى تقسيم من فضلك."],
+["m","Tamam. Trafik biraz yoğun, yirmi dakika sürer.","حسناً. الزحمة شديدة قليلاً، الطريق يستغرق عشرين دقيقة."],
+["f","Taksimetreyi açar mısınız, lütfen?","هل تشغّل العدّاد من فضلك؟"],
+["m","Tabii, açtım.","طبعاً، شغّلته."],
+["f","Klimayı biraz kısabilir misiniz?","هل يمكنك أن تخفّف المكيّف قليلاً؟"],
+["m","Tabii, şimdi daha iyi mi?","طبعاً، هل هو أفضل الآن؟"],
+["f","Evet, teşekkürler. Şurada durabilir misiniz? Metro istasyonunun önünde.","نعم، شكراً. هل يمكنك التوقف هناك؟ أمام محطة المترو."],
+["m","Tamam. İki yüz seksen lira.","حسناً. مئتان وثمانون ليرة."],
+["f","Buyurun, üstü kalsın.","تفضّل، احتفظ بالباقي."],
+["m","Teşekkürler, iyi akşamlar!","شكراً، طابت ليلتك!"]]},
+
+{id:"pazar",em:"🍅",lvl:"A1",t:"في سوق الخضار",tt:"Pazarda",d:"تشترين طماطم وخياراً وتساومين على السعر",r:{m:["Pazarcı","البائع"],f:["Müşteri","الزبونة"]},L:[
+["m","Gel abla, gel! Domatesler taze!","تعالي يا أختي، تعالي! الطماطم طازجة!"],
+["f","Domatesin kilosu kaç lira?","بكم كيلو الطماطم؟"],
+["m","Kırk lira, abla.","أربعون ليرة يا أختي."],
+["f","Biraz pahalı. Otuz beş olur mu?","غالية قليلاً. هل يصير خمسة وثلاثين؟"],
+["m","Senin için olur. Kaç kilo vereyim?","لأجلك يصير. كم كيلو أعطيك؟"],
+["f","İki kilo ver. Bir de salatalık istiyorum.","أعطني كيلوين. وأريد خياراً أيضاً."],
+["m","Salatalık yirmi beş lira. Bir kilo mu?","الخيار بخمس وعشرين ليرة. كيلو واحد؟"],
+["f","Evet, bir kilo. Seçebilir miyim?","نعم، كيلو. هل يمكنني أن أختار بنفسي؟"],
+["m","Tabii, seç abla.","طبعاً، اختاري يا أختي."],
+["f","Hepsi ne kadar?","كم الكل؟"],
+["m","Domates yetmiş, salatalık yirmi beş. Doksan beş lira.","الطماطم سبعون والخيار خمسة وعشرون. خمس وتسعون ليرة."],
+["f","Buyurun. Kolay gelsin!","تفضّل. يعطيك العافية!"],
+["m","Sağ ol abla, bereket versin!","شكراً يا أختي، بارك الله لك!"]]},
+
+{id:"lokanta",em:"🍲",lvl:"A1",t:"في المطعم",tt:"Lokantada",d:"تطلبين شوربة وطبقاً رئيسياً ثم الحساب",r:{m:["Garson","النادل"],f:["Müşteri","الزبونة"]},L:[
+["m","Hoş geldiniz. Kaç kişisiniz?","أهلاً بكم. كم شخصاً أنتم؟"],
+["f","İki kişiyiz. Cam kenarında masa var mı?","نحن شخصان. هل توجد طاولة بجانب النافذة؟"],
+["m","Var, buyurun. İşte menü.","توجد، تفضّلوا. هذه قائمة الطعام."],
+["f","Bugünün çorbası ne?","ما شوربة اليوم؟"],
+["m","Mercimek çorbası. Ana yemek olarak tavuk şiş ve kuru fasulye var.","شوربة عدس. وللطبق الرئيسي يوجد شيش دجاج وفاصوليا بيضاء."],
+["f","Tavuk şiş acılı mı?","هل شيش الدجاج حارّ؟"],
+["m","Hayır, acısız. İsterseniz acı sos getiririm.","لا، غير حارّ. إن شئتِ أحضرت صلصة حارّة."],
+["f","Tamam. İki mercimek çorbası ve bir tavuk şiş, lütfen.","حسناً. شوربتا عدس وشيش دجاج واحد من فضلك."],
+["m","İçecek olarak ne alırsınız?","ماذا تشربون؟"],
+["f","Bir ayran ve bir su.","عيران وماء."],
+["m","Hemen getiriyorum.","أحضرها حالاً."],
+["f","Affedersiniz, hesabı alabilir miyiz?","عفواً، هل يمكننا أخذ الحساب؟"],
+["m","Tabii. Kartla mı ödeyeceksiniz, nakit mi?","طبعاً. ستدفعين بالبطاقة أم نقداً؟"],
+["f","Nakit. Elinize sağlık, çok lezzetliydi.","نقداً. سلمت أيديكم، كان لذيذاً جداً."]]},
+
+{id:"vapur",em:"⛴️",lvl:"A1",t:"إسطنبول كارت والعبّارة",tt:"İstanbulkart ve vapur",d:"تشتري البطاقة وتشحنها وتسأل عن عبّارة قاضي كوي",r:{m:["Yolcu","الراكب"],f:["Büfeci","صاحبة الكشك"]},L:[
+["m","Merhaba, bir İstanbulkart istiyorum.","مرحباً، أريد بطاقة إسطنبول كارت."],
+["f","Tabii. İçine ne kadar yükleyelim?","طبعاً. كم نشحن فيها؟"],
+["m","İki yüz lira yükleyin, lütfen.","اشحني مئتي ليرة من فضلك."],
+["f","Tamam, kartınız hazır.","حسناً، بطاقتك جاهزة."],
+["m","Kadıköy'e gitmek istiyorum. Nasıl gidebilirim?","أريد الذهاب إلى قاضي كوي. كيف أذهب؟"],
+["f","Vapurla gidebilirsiniz. İskele hemen yakında.","يمكنك الذهاب بالعبّارة. المرسى قريب جداً."],
+["m","Vapur sık kalkıyor mu?","هل تنطلق العبّارة كثيراً؟"],
+["f","Evet, yaklaşık yirmi dakikada bir. Kartınızı turnikeye okutun.","نعم، تقريباً كل عشرين دقيقة. مرّر بطاقتك على البوابة."],
+["m","Aktarma yaparsam daha az mı öderim?","إن انتقلت إلى وسيلة أخرى فهل أدفع أقل؟"],
+["f","Evet, aktarmada daha az ödersiniz.","نعم، تدفع أقل عند الانتقال."],
+["m","Teşekkürler, iyi günler.","شكراً، يوماً سعيداً."],
+["f","İyi yolculuklar!","رحلة سعيدة!"]]},
+
+{id:"eczane",em:"💊",lvl:"A1",t:"في الصيدلية",tt:"Eczanede",d:"تصرفين وصفة وتسألين عن طريقة الاستعمال",r:{m:["Eczacı","الصيدلي"],f:["Müşteri","الزبونة"]},L:[
+["f","Merhaba, bu reçetedeki ilaçları istiyorum.","مرحباً، أريد الأدوية التي في هذه الوصفة."],
+["m","Tabii. Kimliğinizi verir misiniz?","طبعاً. هل تعطينني هويتك؟"],
+["f","Buyurun, ikamet kartım.","تفضّل، بطاقة إقامتي."],
+["m","Bu ilaç sabah ve akşam, tok karnına.","هذا الدواء صباحاً ومساءً، بعد الأكل."],
+["f","Peki bu şurup?","وهذا الشراب؟"],
+["m","Şurup günde üç kez, birer kaşık.","الشراب ثلاث مرات يومياً، ملعقة كل مرة."],
+["f","Yan etkisi var mı?","هل له آثار جانبية؟"],
+["m","Biraz uyku yapabilir. Araba kullanmayın.","قد يسبب بعض النعاس. لا تقودي السيارة."],
+["f","Anladım. Ne kadar tutuyor?","فهمت. كم المبلغ؟"],
+["m","Katkı payı kırk lira.","حصة المساهمة أربعون ليرة."],
+["f","Teşekkür ederim, iyi günler.","شكراً لك، يوماً سعيداً."],
+["m","Geçmiş olsun.","سلامتك."]]},
+
+{id:"doktor",em:"🩺",lvl:"A1",t:"عند الطبيبة",tt:"Doktorda",d:"تشرح ما تشكو منه وتأخذ دواءً وإجازة مرضية",r:{m:["Hasta","المريض"],f:["Doktor","الطبيبة"]},L:[
+["f","Geçmiş olsun. Şikâyetiniz ne?","سلامتك. ممّ تشكو؟"],
+["m","Üç gündür boğazım ağrıyor ve ateşim var.","منذ ثلاثة أيام يؤلمني حلقي وعندي حرارة."],
+["f","Öksürüğünüz var mı?","هل عندك سعال؟"],
+["m","Evet, özellikle geceleri öksürüyorum.","نعم، أسعل خصوصاً في الليل."],
+["f","Ağzınızı açın, lütfen. Boğazınız kızarmış.","افتح فمك من فضلك. حلقك محمرّ."],
+["m","Ciddi bir şey mi?","هل هو شيء خطير؟"],
+["f","Hayır, ciddi değil. Size ilaç yazıyorum.","لا، ليس خطيراً. سأكتب لك دواءً."],
+["m","Günde kaç kez içeyim?","كم مرة في اليوم أتناوله؟"],
+["f","Günde üç kez, yemekten sonra. Bol su için ve dinlenin.","ثلاث مرات يومياً بعد الأكل. اشرب ماءً كثيراً واسترح."],
+["m","Rapor alabilir miyim? Yarın işe gidemem.","هل يمكنني أخذ إجازة مرضية؟ لا أستطيع الذهاب إلى العمل غداً."],
+["f","Tamam, iki gün rapor veriyorum.","حسناً، أعطيك إجازة مرضية ليومين."],
+["m","Çok teşekkür ederim.","شكراً جزيلاً."]]},
+
+{id:"kuafor",em:"💈",lvl:"A1",t:"عند الحلّاق",tt:"Kuaförde",d:"تشرح كيف تريد قصّ شعرك ولحيتك",r:{m:["Müşteri","الزبون"],f:["Kuaför","الحلّاقة"]},L:[
+["f","Hoş geldiniz, buyurun oturun. Nasıl keselim?","أهلاً، تفضّل اجلس. كيف نقصّ؟"],
+["m","Yanlardan kısa olsun, üstten biraz alın.","قصير من الجانبين، وخذي قليلاً من الأعلى."],
+["f","Makineyle mi, makasla mı?","بالماكينة أم بالمقص؟"],
+["m","Yanlar makineyle, üstü makasla.","الجانبان بالماكينة، والأعلى بالمقص."],
+["f","Sakalı da düzeltelim mi?","هل نرتّب اللحية أيضاً؟"],
+["m","Evet, biraz kısaltın, lütfen.","نعم، قصّريها قليلاً من فضلك."],
+["f","Saçınızı yıkayalım mı?","هل نغسل شعرك؟"],
+["m","Evet, lütfen.","نعم، من فضلك."],
+["f","Nasıl, beğendiniz mi?","كيف، هل أعجبك؟"],
+["m","Çok güzel olmuş, ellerinize sağlık.","صار جميلاً جداً، سلمت يداك."],
+["f","Sıhhatler olsun!","نعيماً!"],
+["m","Ne kadar?","كم الحساب؟"],
+["f","Saç ve sakal, dört yüz lira.","الشعر واللحية، أربعمئة ليرة."]]},
+
+{id:"isyeri",em:"💼",lvl:"A1",t:"أول يوم في العمل",tt:"İş yerinde ilk gün",d:"تتعرّف إلى زميلتك في غرفة الأخبار",r:{m:["Kamal","كمال"],f:["Zeynep","زينب"]},L:[
+["f","Günaydın! Yeni editör sen misin?","صباح الخير! هل أنت المحرر الجديد؟"],
+["m","Günaydın. Evet, bugün başladım. Adım Kamal.","صباح الخير. نعم، بدأت اليوم. اسمي كمال."],
+["f","Hoş geldin! Ben Zeynep, dış haberler masasındayım.","أهلاً بك! أنا زينب، أعمل في قسم الأخبار الخارجية."],
+["m","Memnun oldum. Ben de Orta Doğu haberlerini takip edeceğim.","تشرّفت. وأنا سأتابع أخبار الشرق الأوسط."],
+["f","Harika. Sabah toplantısı saat onda, toplantı odasında.","رائع. اجتماع الصباح الساعة العاشرة في غرفة الاجتماعات."],
+["m","Teşekkürler. Mutfak nerede? Bir kahve içmek istiyorum.","شكراً. أين المطبخ؟ أريد أن أشرب قهوة."],
+["f","Koridorun sonunda, solda. Gel, birlikte gidelim.","في نهاية الممر على اليسار. تعال نذهب معاً."],
+["m","Öğle yemeğini nerede yiyorsunuz?","أين تأكلون الغداء؟"],
+["f","Genelde aşağıdaki lokantada. Öğlen sana da haber veririm.","عادةً في المطعم في الأسفل. سأخبرك ظهراً أيضاً."],
+["m","Çok sevindim, teşekkür ederim.","سعدت جداً، شكراً لك."],
+["f","Ne demek! Kolay gelsin.","لا شكر على واجب! يعطيك العافية."]]},
+
+{id:"kargo",em:"📦",lvl:"A1",t:"في مكتب البريد",tt:"PTT'de",d:"ترسل طرداً إلى أنقرة وتأخذ رقم التتبّع",r:{m:["Müşteri","الزبون"],f:["Görevli","الموظفة"]},L:[
+["m","Merhaba, bu paketi Ankara'ya göndermek istiyorum.","مرحباً، أريد إرسال هذا الطرد إلى أنقرة."],
+["f","Paketin içinde ne var?","ماذا يوجد في الطرد؟"],
+["m","Kitap var.","فيه كتب."],
+["f","Tartıya koyun, lütfen. İki kilo. Normal mi olsun, hızlı mı?","ضعه على الميزان من فضلك. كيلوان. تريده عادياً أم سريعاً؟"],
+["m","Hangisi daha ucuz?","أيهما أرخص؟"],
+["f","Normal daha ucuz ama üç gün sürer. Hızlı ertesi gün varır.","العادي أرخص لكنه يستغرق ثلاثة أيام. والسريع يصل في اليوم التالي."],
+["m","Normal olsun.","ليكن عادياً."],
+["f","Alıcının adını, adresini ve telefonunu bu forma yazın.","اكتب اسم المستلم وعنوانه وهاتفه في هذه الاستمارة."],
+["m","Yazdım. Takip numarası verecek misiniz?","كتبت. هل ستعطونني رقم تتبّع؟"],
+["f","Evet, fişin üstünde. Paketinizi internetten takip edebilirsiniz.","نعم، على الإيصال. يمكنك تتبّع طردك عبر الإنترنت."],
+["m","Teşekkür ederim.","شكراً لك."],
+["f","İyi günler.","يوماً سعيداً."]]},
+
+{id:"hat",em:"📱",lvl:"A2",t:"خط هاتف جديد",tt:"Yeni telefon hattı",d:"تشترين خطاً مسبق الدفع وتختارين باقة",r:{m:["Satış danışmanı","موظف المبيعات"],f:["Müşteri","الزبونة"]},L:[
+["f","Merhaba, yeni bir hat almak istiyorum.","مرحباً، أريد شراء خط جديد."],
+["m","Faturalı mı olsun, faturasız mı?","تريدينه بفاتورة شهرية أم مسبق الدفع؟"],
+["f","Faturasız olsun.","ليكن مسبق الدفع."],
+["m","Pasaportunuzu ya da ikamet kartınızı alabilir miyim?","هل يمكنني أخذ جوازك أو بطاقة إقامتك؟"],
+["f","Buyurun. Telefonumu da kaydettirmem gerekiyor mu?","تفضّل. هل يجب أن أسجّل هاتفي أيضاً؟"],
+["m","Telefonu yurt dışından getirdiyseniz, evet.","إن كنتِ أحضرت الهاتف من الخارج، فنعم."],
+["f","Hayır, telefonu burada aldım.","لا، اشتريت الهاتف هنا."],
+["m","O zaman sorun yok. Hangi paketi istersiniz? Aylık yirmi gigabayt internet var.","إذن لا مشكلة. أي باقة تريدين؟ توجد باقة عشرين غيغابايت إنترنت شهرياً."],
+["f","Yurt dışı aramalar dahil mi?","هل المكالمات الدولية مشمولة؟"],
+["m","Hayır, onun için ek paket alabilirsiniz.","لا، يمكنك شراء باقة إضافية لذلك."],
+["f","Tamam, bu paketi alıyorum.","حسناً، آخذ هذه الباقة."],
+["m","Hattınız iki saat içinde açılır.","سيعمل خطّك خلال ساعتين."]]},
+
+{id:"banka",em:"🏦",lvl:"A2",t:"في البنك",tt:"Bankada",d:"تفتح حساباً وتطلب بطاقة وتطبيق البنك",r:{m:["Müşteri","الزبون"],f:["Banka görevlisi","موظفة البنك"]},L:[
+["f","Hoş geldiniz. Size nasıl yardımcı olabilirim?","أهلاً بك. كيف يمكنني مساعدتك؟"],
+["m","Hesap açmak istiyorum.","أريد فتح حساب."],
+["f","Tabii. Pasaportunuz ve ikamet kartınız yanınızda mı?","طبعاً. هل جوازك وبطاقة إقامتك معك؟"],
+["m","Evet, buyurun. Vergi numaram da var.","نعم، تفضّلي. ومعي رقمي الضريبي أيضاً."],
+["f","Adres belgeniz var mı?","هل عندك وثيقة عنوان؟"],
+["m","E-Devlet'ten aldım, telefonumda.","أخذتها من إي-دولات، وهي في هاتفي."],
+["f","Çok iyi. Türk lirası hesabı mı istiyorsunuz?","ممتاز. هل تريد حساباً بالليرة التركية؟"],
+["m","Evet. Bir de banka kartı istiyorum.","نعم. وأريد بطاقة مصرفية أيضاً."],
+["f","Kartınız bir hafta içinde adresinize gelecek.","ستصل بطاقتك إلى عنوانك خلال أسبوع."],
+["m","Mobil bankacılığı nasıl kullanırım?","كيف أستعمل تطبيق البنك على الهاتف؟"],
+["f","Uygulamayı indirin. Size SMS ile şifre göndereceğiz.","نزّل التطبيق. وسنرسل لك كلمة السر برسالة نصية."],
+["m","Teşekkür ederim, çok yardımcı oldunuz.","شكراً لك، ساعدتِني كثيراً."]]},
+
+{id:"tesisat",em:"🔧",lvl:"A2",t:"اتصال بالسبّاك",tt:"Tesisatçıyı aramak",d:"تتصلين بالسبّاك لأن الصنبور يسرّب الماء",r:{m:["Tesisatçı","السبّاك"],f:["Ev sahibi","صاحبة البيت"]},L:[
+["m","Alo, buyurun?","ألو، تفضّلي؟"],
+["f","Merhaba. Mutfakta musluk su kaçırıyor. Bugün gelebilir misiniz?","مرحباً. الصنبور في المطبخ يسرّب الماء. هل يمكنك المجيء اليوم؟"],
+["m","Bugün çok işim var. Yarın sabah olur mu?","عندي عمل كثير اليوم. هل يناسبك غداً صباحاً؟"],
+["f","Su çok akıyor, acil. Akşam gelebilir misiniz?","الماء يسيل كثيراً، الأمر عاجل. هل تستطيع المجيء مساءً؟"],
+["m","Tamam, saat altı gibi gelirim. Adresiniz ne?","حسناً، آتي نحو الساعة السادسة. ما عنوانك؟"],
+["f","Fatih, Akşemsettin Caddesi, numara on iki, daire beş.","الفاتح، شارع آق شمس الدين، رقم اثني عشر، شقة خمسة."],
+["m","Bu arada ana vanayı kapatın, su dursun.","في هذه الأثناء أغلقي المحبس الرئيسي ليتوقف الماء."],
+["f","Vana nerede olur?","أين يكون المحبس عادةً؟"],
+["m","Genelde su sayacının yanında olur.","عادةً بجانب عدّاد الماء."],
+["f","Buldum, kapattım. Ücret ne kadar olur?","وجدته وأغلقته. كم تكون الأجرة؟"],
+["m","Önce bir bakayım, sonra söylerim.","دعيني أنظر أولاً، ثم أخبرك."],
+["f","Tamam, akşam görüşürüz.","حسناً، نلتقي مساءً."]]},
+
+{id:"emlak",em:"🔑",lvl:"A2",t:"استئجار شقة",tt:"Ev kiralamak",d:"تسألين السمسار عن الإيجار والتأمين وتطلبين رؤية الشقة",r:{m:["Emlakçı","السمسار"],f:["Ev arayan","الباحثة عن بيت"]},L:[
+["f","Merhaba, ilandaki daire için geldim.","مرحباً، جئت من أجل الشقة التي في الإعلان."],
+["m","Hoş geldiniz. Daire iki artı bir, üçüncü katta.","أهلاً بك. الشقة غرفتان وصالة، في الطابق الثالث."],
+["f","Kirası ne kadar?","كم إيجارها؟"],
+["m","Aylık yirmi beş bin lira. Aidat ayrı.","خمسة وعشرون ألف ليرة شهرياً. ورسوم المبنى منفصلة."],
+["f","Aidat ne kadar?","كم رسوم المبنى؟"],
+["m","Bin beş yüz lira.","ألف وخمسمئة ليرة."],
+["f","Depozito istiyor musunuz?","هل تطلبون تأميناً؟"],
+["m","Evet, iki kira depozito, bir kira da komisyon.","نعم، إيجاران تأمين، وإيجار واحد عمولة."],
+["f","Eşyalı mı?","هل هي مفروشة؟"],
+["m","Hayır, eşyasız. Ama mutfak ve kombi yeni.","لا، غير مفروشة. لكن المطبخ وسخّان التدفئة جديدان."],
+["f","Evi görebilir miyim?","هل يمكنني رؤية البيت؟"],
+["m","Tabii, şimdi gidelim. Metroya beş dakika yürüme mesafesinde.","طبعاً، لنذهب الآن. تبعد عن المترو خمس دقائق مشياً."],
+["f","Sözleşme kaç yıllık?","العقد لكم سنة؟"],
+["m","Bir yıllık. Sonra yenileyebiliriz.","لسنة واحدة. ثم يمكننا تجديده."]]},
+
+{id:"goc",em:"🛂",lvl:"A2",t:"في دائرة الهجرة",tt:"Göç İdaresinde",d:"تقدّمين أوراق تمديد الإقامة في موعدك",r:{m:["Memur","الموظف"],f:["Başvuru sahibi","صاحبة الطلب"]},L:[
+["m","Sıradaki! Buyurun, randevunuz var mı?","التالي! تفضّلي، هل عندك موعد؟"],
+["f","Evet, saat onda randevum var. İkamet uzatma için geldim.","نعم، موعدي الساعة العاشرة. جئت لتمديد الإقامة."],
+["m","Başvuru formunuzu ve pasaportunuzu verin.","أعطيني استمارة الطلب وجواز سفرك."],
+["f","Buyurun. Fotoğraflar da burada.","تفضّل. والصور هنا أيضاً."],
+["m","Sağlık sigortanız var mı?","هل عندك تأمين صحي؟"],
+["f","Evet, poliçem bu.","نعم، هذه بوليصتي."],
+["m","Kira sözleşmesinin aslı yanınızda mı?","هل أصل عقد الإيجار معك؟"],
+["f","Evet, aslı da fotokopisi de var.","نعم، معي الأصل والنسخة."],
+["m","Tamam, dosyanız eksiksiz. Kartınız postayla gelecek.","حسناً، ملفّك كامل. ستصلك البطاقة بالبريد."],
+["f","Ne kadar sürer?","كم يستغرق ذلك؟"],
+["m","Birkaç hafta sürebilir. Durumu internetten takip edebilirsiniz.","قد يستغرق بضعة أسابيع. يمكنك متابعة الحالة عبر الإنترنت."],
+["f","Çok teşekkür ederim. Kolay gelsin.","شكراً جزيلاً. يعطيك العافية."]]},
+
+{id:"roportaj",em:"🎙️",lvl:"A2",t:"مقابلة في الشارع",tt:"Sokak röportajı",d:"تسأل مواطنة عن تغيّر المناخ لتقريرك",r:{m:["Muhabir Kamal","المراسل كمال"],f:["Elif","إليف"]},L:[
+["m","İyi günler. Ben Kamal, gazeteciyim. Size birkaç soru sorabilir miyim?","يوماً سعيداً. أنا كمال، صحفي. هل يمكنني أن أطرح عليك بضعة أسئلة؟"],
+["f","Tabii, ne hakkında?","طبعاً، عن ماذا؟"],
+["m","İklim değişikliği hakkında. Havadaki değişikliği hissediyor musunuz?","عن تغيّر المناخ. هل تشعرين بتغيّر الطقس؟"],
+["f","Evet, çok hissediyorum. Yazlar eskisinden çok daha sıcak.","نعم، أشعر به كثيراً. الصيف أشدّ حراً من قبل بكثير."],
+["m","Günlük hayatınızda ne değişti?","ماذا تغيّر في حياتك اليومية؟"],
+["f","Suyu daha dikkatli kullanıyoruz, israf etmiyoruz.","نستعمل الماء بحذر أكبر ولا نهدره."],
+["m","Sizce yetkililer yeterince şey yapıyor mu?","برأيك، هل يفعل المسؤولون ما يكفي؟"],
+["f","Bence daha fazla ağaç dikilmeli ve toplu taşıma artmalı.","برأيي يجب زرع مزيد من الأشجار وزيادة النقل العام."],
+["m","Adınızı ve yaşınızı öğrenebilir miyim?","هل يمكنني معرفة اسمك وعمرك؟"],
+["f","Elif, otuz iki yaşındayım. Öğretmenim.","إليف، عمري اثنان وثلاثون عاماً. أنا معلّمة."],
+["m","Görüşleriniz için çok teşekkürler, Elif Hanım.","شكراً جزيلاً على آرائك يا سيدة إليف."],
+["f","Ben teşekkür ederim, kolay gelsin.","بل أنا أشكرك، يعطيك العافية."]]},
+
+{id:"basin",em:"📰",lvl:"A2",t:"مؤتمر صحفي",tt:"Basın toplantısı",d:"تسأل المتحدثة عن مشروع جديد وأثره البيئي",r:{m:["Gazeteci Kamal","الصحفي كمال"],f:["Sözcü","المتحدثة الرسمية"]},L:[
+["f","Sorularınızı alabilirim. Buyurun.","يمكنني تلقّي أسئلتكم. تفضّلوا."],
+["m","Teşekkürler. Kamal Alsalami, bağımsız gazeteciyim. Proje ne zaman başlayacak?","شكراً. كمال السلامي، صحفي مستقل. متى سيبدأ المشروع؟"],
+["f","Önümüzdeki ay başlıyoruz.","نبدأ الشهر القادم."],
+["m","Projenin maliyeti ne kadar?","كم تكلفة المشروع؟"],
+["f","Yaklaşık iki milyar lira. Ayrıntılar basın bülteninde var.","نحو ملياري ليرة. التفاصيل موجودة في البيان الصحفي."],
+["m","Çevreye etkisi hakkında bir rapor var mı?","هل يوجد تقرير عن أثره على البيئة؟"],
+["f","Evet, çevre raporu hazırlandı ve onaylandı.","نعم، أُعدّ التقرير البيئي ووُوفق عليه."],
+["m","Rapor kamuoyuyla paylaşılacak mı?","هل سيُنشر التقرير للرأي العام؟"],
+["f","Evet, gelecek hafta internet sitemizde yayımlanacak.","نعم، سيُنشر على موقعنا الأسبوع القادم."],
+["m","Son bir soru: Bölge halkının görüşü alındı mı?","سؤال أخير: هل أُخذ رأي سكان المنطقة؟"],
+["f","Evet, iki toplantı yaptık. Teşekkürler, başka soru almıyoruz.","نعم، عقدنا اجتماعين. شكراً، لا نتلقّى أسئلة أخرى."]]}
+];
+
+const DLG_W={
+"abla":"أختي (نداء ودّي للمرأة)","acı":"حارّ / حرّيف","acılı":"حارّ (بالفلفل)","acısız":"غير حارّ","acil":"عاجل","açar":"يفتح / يشغّل","açık":"خفيف (للشاي) / مفتوح","açılır":"يُفتح / يعمل","açın":"افتح (للاحترام)","açmak":"أن يفتح","açtım":"فتحتُ / شغّلتُ",
+"adım":"اسمي","adını":"اسمَه","adınızı":"اسمَك","adres":"عنوان","adresini":"عنوانَه","adresiniz":"عنوانك","adresinize":"إلى عنوانك","affedersiniz":"عفواً / المعذرة","afiyet":"عافية (afiyet olsun: بالعافية)","ağaç":"شجرة","ağrıyor":"يؤلم","ağzınızı":"فمَك","aidat":"رسوم المبنى الشهرية","akıyor":"يسيل / يجري","akşam":"مساء","akşamlar":"أمسيات (iyi akşamlar: مساء الخير)","akşemsettin":"آق شمس الدين (اسم شارع)",
+"aktarma":"تحويل بين وسائل النقل","aktarmada":"عند التحويل","alabilir":"يستطيع أن يأخذ","alabilirim":"أستطيع أن آخذ","alabilirsiniz":"تستطيع أن تأخذ / تشتري","alayım":"دعني آخذ / سآخذ","aldım":"أخذتُ / اشتريتُ","alıcının":"المستلِم (للملكية)","alın":"خذ (للاحترام)","alındı":"أُخِذ","alırsınız":"تأخذون / تطلبون","alıyorum":"آخذ","almak":"أن يأخذ / يشتري","almıyoruz":"لا نأخذ","alo":"ألو","alsalami":"السلامي","altı":"ستة","altmış":"ستون","ama":"لكن","ana":"رئيسي / أم","ankara'ya":"إلى أنقرة","anladım":"فهمتُ","araba":"سيارة","arada":"بين / في الأثناء (bu arada: بالمناسبة)","aramalar":"مكالمات","artı":"زائد","artmalı":"يجب أن يزيد","aslı":"أصلُه","aşağıdaki":"الذي في الأسفل","ateşim":"حرارتي / حمّاي","ay":"شهر / قمر","aylık":"شهري","ayran":"عيران (لبن مخفوق)","ayrı":"منفصل","ayrıntılar":"التفاصيل","ayşe":"عائشة","az":"قليل",
+"bağımsız":"مستقل","bakayım":"دعني أنظر","banka":"بنك","bankacılığı":"الخدمات المصرفية","basın":"الصحافة","başka":"آخر / غير","başladım":"بدأتُ","başlayacak":"سيبدأ","başlıyoruz":"نبدأ","başvuru":"طلب / تقديم","beğendiniz":"أعجبك","bekleriz":"ننتظر","belgeniz":"وثيقتك","ben":"أنا","bence":"برأيي","bereket":"بركة (bereket versin: بارك الله)","beş":"خمسة","bin":"ألف","bir":"واحد / أحد","biraz":"قليلاً","birer":"واحدٌ واحد","birkaç":"بضعة","birlikte":"معاً","boğazım":"حلقي","boğazınız":"حلقك","bol":"كثير / وفير","bölge":"منطقة","bu":"هذا","bugün":"اليوم","bugünün":"اليومِ (لليوم)","buldum":"وجدتُ","burada":"هنا","buyurun":"تفضّل","bülteninde":"في النشرة / البيان",
+"caddesi":"شارع (جادّة)","cam":"زجاج / نافذة","cami":"جامع / مسجد","camii'ne":"إلى جامع","ciddi":"جادّ / خطير","çalın":"اطرق / دُقّ","çalışıyorum":"أعمل","çay":"شاي","çaya":"إلى الشاي","çevre":"البيئة","çevreye":"على البيئة","çok":"كثيراً / جداً","çorbası":"شوربة","çöpler":"القمامة",
+"da":"أيضاً","daha":"أكثر / بعدُ","dahil":"مشمول / داخل","daire":"شقة","dairede":"في الشقة","dakika":"دقيقة","dakikada":"في الدقيقة","de":"أيضاً","değil":"ليس","değişikliği":"التغيّر","değişti":"تغيّر","demek":"يعني (ne demek: لا شكر على واجب)","demli":"ثقيل (للشاي)","depozito":"تأمين / عربون","devlet'ten":"من الدولة (E-Devlet: البوابة الحكومية)","dış":"خارجي","dışı":"خارج (yurt dışı: الخارج)","dışından":"من خارج","dikilmeli":"يجب أن يُزرع","dikkatli":"بحذر","dinlenin":"استرح","doğu":"شرق (Orta Doğu: الشرق الأوسط)","doksan":"تسعون","dokuzdan":"من التاسعة","domates":"طماطم","domatesin":"الطماطمِ","domatesler":"الطماطم (جمع)","dosyanız":"ملفّك","dönün":"انعطف / عُد","dört":"أربعة","durabilir":"يستطيع التوقف","durak":"موقف / محطة","dursun":"ليتوقف","durumu":"الحالة / وضعه","düz":"مستقيم","düzeltelim":"هل نرتّب / نصلح",
+"e":"إي (حرف E)","edebilirsiniz":"تستطيع أن تفعل","edeceğim":"سأفعل","ederim":"أفعل (teşekkür ederim: أشكرك)","editör":"محرّر","ek":"إضافي","ekmek":"خبز","eksiksiz":"كامل بلا نقص","elif":"إليف (اسم)","elinize":"ليدك (elinize sağlık: سلمت يداك)","ellerinize":"ليديك (ellerinize sağlık: سلمت يداك)","elli":"خمسون","ertesi":"التالي (ertesi gün: اليوم التالي)","eskisinden":"من السابق","eşyalı":"مفروش","eşyasız":"غير مفروش","etkisi":"تأثيره / أثره","etmiyoruz":"لا نفعل","evet":"نعم","evi":"البيتَ",
+"fasulye":"فاصوليا","fatih":"الفاتح (حيّ)","faturalı":"بفاتورة","faturasız":"بلا فاتورة (مسبق الدفع)","fazla":"أكثر / زائد","fişin":"الإيصال","forma":"إلى الاستمارة","formunuzu":"استمارتك","fotoğraflar":"الصور","fotokopisi":"نسخته المصوّرة",
+"gazeteciyim":"أنا صحفي","geceleri":"في الليالي","geçen":"الماضي (geçen hafta: الأسبوع الماضي)","geçin":"اعبُر / مُرّ","geçmiş":"ماضٍ (geçmiş olsun: سلامتك)","gel":"تعال","geldim":"جئتُ","geldin":"جئتَ (hoş geldin: أهلاً بك)","geldiniz":"جئتم (hoş geldiniz: أهلاً بكم)","gelebilir":"يستطيع المجيء","gelecek":"سيأتي / القادم","gelirim":"آتي","gelsin":"ليأتِ (kolay gelsin: يعطيك العافية)","genelde":"عادةً","gerekiyor":"يلزم / يجب","getirdiyseniz":"إن كنت أحضرت","getiririm":"أُحضر","getiriyorum":"أُحضر (الآن)","geziler":"جولات","gibi":"مثل / نحو","gidebilirim":"أستطيع الذهاب","gidebilirsiniz":"تستطيع الذهاب","gidelim":"لنذهب","gidemem":"لا أستطيع الذهاب","gidin":"اذهب","gidiyoruz":"نذهب","gigabayt":"غيغابايت","gitmek":"أن يذهب","göndereceğiz":"سنرسل","göndermek":"أن يرسل","görebilir":"يستطيع أن يرى","görüşleriniz":"آراؤك","görüşü":"رأيه","görüşürüz":"نلتقي","güle":"ضاحكاً (güle güle: مع السلامة)","gün":"يوم","günaydın":"صباح الخير","günde":"في اليوم","gündür":"منذ ... أيام","günler":"أيام (iyi günler: يوماً سعيداً)","günlük":"يومي","güzel":"جميل",
+"haber":"خبر","haberler":"الأخبار","haberlerini":"أخبارَ","hafta":"أسبوع","hakkında":"عن / حول","halkının":"سكانِ / شعبِ","hangi":"أيّ","hangisi":"أيّهما","hanım":"السيدة","harika":"رائع","hat":"خط (هاتف)","hattınız":"خطّك","havadaki":"الذي في الطقس / الجو","hayatınızda":"في حياتك","hayır":"لا","hayırlı":"مبارك (hayırlı olsun: مبارك)","hazır":"جاهز","hazırlandı":"أُعِدّ","hemen":"حالاً / فوراً","hepsi":"كلّها","her":"كل","hesabı":"الحسابَ","hesap":"حساب","hızlı":"سريع","hissediyor":"يشعر","hissediyorum":"أشعر","hoş":"لطيف (hoş geldiniz: أهلاً بكم)",
+"içecek":"مشروب","içeyim":"أشرب","için":"من أجل / اشربوا","içinde":"في داخله / خلال","içine":"إلى داخله","içmek":"أن يشرب","ihtiyacınız":"حاجتك","ikamet":"إقامة","iki":"اثنان","ikinci":"الثاني","iklim":"المناخ","ilaç":"دواء","ilaçları":"الأدويةَ","ilandaki":"الذي في الإعلان","ile":"مع / بواسطة","indirin":"نزّل / حمّل","internet":"إنترنت","internetten":"من الإنترنت","iskele":"المرسى / رصيف العبّارة","israf":"إسراف / هدر","istanbul'da":"في إسطنبول","istanbulkart":"إسطنبول كارت (بطاقة المواصلات)","istasyonunun":"المحطةِ","ister":"يريد","isterseniz":"إن أردت","istersiniz":"تريد","istiyor":"يريد","istiyorsunuz":"تريدون","istiyorum":"أريد","işe":"إلى العمل","işim":"عملي / شغلي","işte":"ها هو / إليك","iyi":"جيد",
+"kaç":"كم","kaçırıyor":"يسرّب","kadar":"بقدر / حتى (ne kadar: كم)","kadıköy'e":"إلى قاضي كوي","kahve":"قهوة","kalkıyor":"ينطلق / يقلع","kalsın":"ليبقَ (üstü kalsın: احتفظ بالباقي)","kamal":"كمال","kamuoyuyla":"مع الرأي العام","kapatın":"أغلق","kapattım":"أغلقتُ","kapımı":"بابي","kapının":"البابِ","karnına":"على بطنه (tok karnına: بعد الأكل)","karşı":"مقابل","karşınızda":"أمامك","kartı":"البطاقةَ","kartım":"بطاقتي","kartınız":"بطاقتك","kartınızı":"بطاقتَك","kartla":"بالبطاقة","kaşık":"ملعقة","katkı":"مساهمة","katta":"في الطابق","kaydettirmem":"أن أُسجّل","kenarında":"بجانب / على حافة","keselim":"لنقصّ","kez":"مرة","kırk":"أربعون","kısa":"قصير","kısabilir":"يستطيع أن يخفّض","kısaltın":"قصّر","kızarmış":"محمرّ","kilo":"كيلو","kilosu":"الكيلو منه","kimliğinizi":"هويتك","kira":"إيجار","kirası":"إيجارها","kişisiniz":"أنتم ... أشخاص","kişiyiz":"نحن ... أشخاص","kitap":"كتاب","klimayı":"المكيّفَ","kolay":"سهل (kolay gelsin: يعطيك العافية)","kombi":"سخّان التدفئة (كومبي)","komisyon":"عمولة","koridorun":"الممرّ","koyabilirsiniz":"تستطيع أن تضع","koyun":"ضع","kullanırım":"أستعمل","kullanıyoruz":"نستعمل","kullanmayın":"لا تستعمل / لا تقُد","kuru":"جاف (kuru fasulye: فاصوليا بيضاء)",
+"lezzetliydi":"كان لذيذاً","lira":"ليرة","lirası":"ليرةِ","lokantada":"في المطعم","lütfen":"من فضلك",
+"makasla":"بالمقص","makineyle":"بالماكينة","maliyeti":"تكلفته","masa":"طاولة","masasındayım":"أنا في قسم / مكتب","memnun":"مسرور (memnun oldum: تشرّفت)","menü":"قائمة الطعام","mercimek":"عدس","merhaba":"مرحباً","mesafesinde":"على مسافة","metro":"مترو","metroya":"إلى المترو","mı":"هل (أداة سؤال)","mısınız":"هل أنت/تفعل (سؤال مهذب)","mi":"هل (أداة سؤال)","milyar":"مليار","misin":"هل أنت","misiniz":"هل أنتم / هل تفعل","miyim":"هل أنا / هل أستطيع","miyiz":"هل نحن / هل نستطيع","mobil":"محمول / عبر الهاتف","mu":"هل (أداة سؤال)","musluk":"صنبور / حنفية","musunuz":"هل (تفعلون)","mutfak":"مطبخ","mutfakta":"في المطبخ","mutlaka":"بالتأكيد",
+"nakit":"نقداً","nasıl":"كيف","naziksiniz":"أنت لطيف / مهذّب","ne":"ماذا / ما","nerede":"أين","nerelisiniz":"من أين أنت","nereye":"إلى أين","normal":"عادي","numara":"رقم","numaram":"رقمي","numarası":"رقمُ",
+"o":"ذلك / هو","ol":"كُن (sağ ol: شكراً)","okutun":"مرّر (البطاقة على القارئ)","odasında":"في غرفة","olabilirim":"أستطيع أن أكون","olarak":"بوصفه / كـ","oldum":"صرتُ (memnun oldum: تشرّفت)","oldunuz":"كنتم / صرتم","olmuş":"صار","olsun":"ليكن","olun":"كونوا (sağ olun: شكراً)","olur":"يصير / ممكن","olursa":"إن صار / إن كان","on":"عشرة","onaylandı":"وُوفق عليه","onda":"في العاشرة / عنده","onun":"له / لذلك","orta":"وسط","oturun":"اجلس","oturuyorum":"أسكن / أجلس","otuz":"ثلاثون",
+"öderim":"أدفع","ödersiniz":"تدفع","ödeyebilir":"يستطيع أن يدفع","ödeyeceksiniz":"ستدفع","öğle":"الظهر (öğle yemeği: الغداء)","öğlen":"ظهراً","öğrenebilir":"يستطيع أن يعرف","öğreniyorum":"أتعلّم","öğretmenim":"أنا معلّم/ة","öksürüğünüz":"سعالك","öksürüyorum":"أسعل","önce":"أولاً / قبل","önümüzdeki":"القادم","önünde":"أمام","önüne":"إلى أمام","özellikle":"خصوصاً",
+"pahalı":"غالٍ","paket":"باقة / طرد","paketi":"الطردَ / الباقةَ","paketin":"الطردِ","paketinizi":"طردك","parkı":"الحديقةَ","pasaportunuz":"جواز سفرك","pasaportunuzu":"جوازَ سفرك","payı":"حصّة","paylaşılacak":"سيُنشر / سيُشارك","peki":"حسناً / وماذا عن","peynirli":"بالجبن","poğaça":"بوغاتشا (معجنات)","poliçem":"بوليصتي","postayla":"بالبريد","poşet":"كيس","proje":"مشروع","projenin":"المشروعِ",
+"randevum":"موعدي","randevunuz":"موعدك","rapor":"تقرير / إجازة مرضية","raporu":"التقريرُ","reçetedeki":"الذي في الوصفة","rica":"رجاء (rica ederim: عفواً)",
+"saat":"ساعة","sabah":"صباح","saç":"شعر","saçınızı":"شعرَك","sağ":"يمين / سليم (sağ ol: شكراً)","sağda":"على اليمين","sağlık":"صحة","sakal":"لحية","sakalı":"اللحيةَ","salatalık":"خيار","sana":"لك","sayacının":"العدّادِ","seç":"اختر","seçebilir":"يستطيع أن يختار","seksen":"ثمانون","sen":"أنت","senin":"لك / الخاص بك","sevindim":"فرحتُ","sıcak":"حارّ / دافئ","sıhhatler":"نعيماً (sıhhatler olsun)","sık":"كثيراً / متكرر","sıradaki":"التالي في الدور","sigortanız":"تأمينك","simit":"سميت (كعك بالسمسم)","sitemizde":"في موقعنا","sizce":"برأيك","size":"لك","sms":"رسالة نصية","sokaktan":"من الشارع","sola":"إلى اليسار","solda":"على اليسار","son":"آخر / أخير","sonra":"بعد / ثم","sonunda":"في نهاية","sorabilir":"يستطيع أن يسأل","soru":"سؤال","sorularınızı":"أسئلتكم","sorun":"مشكلة","sos":"صلصة","söylerim":"أقول","sözleşme":"عقد","sözleşmesinin":"عقدِ","su":"ماء","sultanahmet":"السلطان أحمد","suyu":"الماءَ","sürebilir":"قد يستغرق","sürer":"يستغرق","süt":"حليب",
+"şekersiz":"بلا سكر","şey":"شيء","şeye":"إلى شيء","şifre":"كلمة السر","şikâyetiniz":"شكواك","şimdi":"الآن","şiş":"شيش (أسياخ)","şurada":"هناك","şurup":"شراب دوائي",
+"tabii":"طبعاً","takip":"متابعة / تتبّع","taksim'e":"إلى تقسيم","taksimetreyi":"العدّادَ","tam":"كامل / تماماً","tamam":"حسناً","tane":"حبّة / قطعة","tartıya":"على الميزان","taşıma":"نقل (toplu taşıma: النقل العام)","taşındık":"انتقلنا","taşındınız":"انتقلتم","tavuk":"دجاج","taze":"طازج","telefonu":"الهاتفَ","telefonumda":"في هاتفي","telefonumu":"هاتفي","telefonunu":"هاتفَه","teşekkür":"شكر","teşekkürler":"شكراً","tok":"شبعان (tok karnına: بعد الأكل)","toplam":"المجموع","toplanıyor":"يُجمع","toplantı":"اجتماع","toplantısı":"اجتماعُ / مؤتمرُ","toplu":"جماعي / عام","trafik":"المرور / الزحمة","tramvayla":"بالترام","turnikeye":"على البوابة الدوّارة","tutuyor":"يبلغ (المبلغ)","türk":"تركي","türkçeniz":"تركيتك",
+"ucuz":"رخيص","uygulamayı":"التطبيقَ","uyku":"نوم / نعاس","uzak":"بعيد","uzatma":"تمديد","ücret":"أجرة / رسوم","üç":"ثلاثة","üçüncü":"الثالث","üstten":"من الأعلى","üstü":"أعلاه / الباقي (من النقود)","üstünde":"على / فوق",
+"vana":"محبس الماء","vanayı":"المحبسَ","vapur":"عبّارة","vapurla":"بالعبّارة","var":"يوجد","varır":"يصل","ve":"و","ver":"أعطِ","verecek":"سيعطي","vereyim":"دعني أعطي","vergi":"ضريبة","verin":"أعطِ (للاحترام)","verir":"يعطي","veririm":"أعطي","veriyorum":"أعطي (الآن)","versin":"ليُعطِ (bereket versin: بارك الله)",
+"ya":"أو (ya da: أو)","yağlı":"دسم","yakında":"قريباً / بالقرب","yaklaşık":"تقريباً","yan":"جانب (yan etki: أثر جانبي)","yanında":"بجانبه / معه","yanınızda":"معك","yanlar":"الجانبان","yanlardan":"من الجانبين","yapabilir":"قد يفعل / يسبّب","yaparsam":"إن فعلتُ","yapıyor":"يفعل","yaptık":"فعلنا / عقدنا","yardımcı":"مساعد (yardımcı olmak: يساعد)","yarım":"نصف","yarın":"غداً","yaşındayım":"عمري ... سنة","yaşınızı":"عمرَك","yayımlanacak":"سيُنشر","yazdım":"كتبتُ","yazın":"اكتب","yazıyorum":"أكتب","yazlar":"الصيف (فصول الصيف)","yemeğini":"طعامَ (öğle yemeği: الغداء)","yemek":"طعام / أن يأكل","yemekten":"من الطعام (yemekten sonra: بعد الأكل)","yemenliyim":"أنا يمني","yeni":"جديد","yenileyebiliriz":"نستطيع أن نجدّد","yeterince":"بما يكفي","yetkililer":"المسؤولون","yetmiş":"سبعون","yıkayalım":"هل نغسل","yıllık":"سنوي / لـ... سنة","yine":"مرة أخرى","yirmi":"عشرون","yiyorsunuz":"تأكلون","yoğun":"كثيف / مزدحم","yok":"لا يوجد","yolculuklar":"رحلات (iyi yolculuklar: رحلة سعيدة)","yumurta":"بيض","yurt":"وطن (yurt dışı: الخارج)","yükleyelim":"لنشحن","yükleyin":"اشحن","yürüme":"المشي","yürüyerek":"مشياً","yüz":"مئة / وجه","zaman":"وقت (ne zaman: متى)","zeynep":"زينب"
+};
+
+/* ================= dialogues (حوارات) ================= */
+// every line is recorded in two neural voices (m: Ahmet, f: Emel); tapping a word shows its meaning and says it
+const DLG_DIR="";
+const DA={idx:undefined,loading:null,bufs:{}};
+const DL={tab:"listen",tr:true,show:{},p:null,run:null,stt:undefined,hide:false,sr:null,rec:null,word:null};
+const dlgSt=()=>S.dlg||(S.dlg={});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function dlgIdx(){
+  if(DA.loading) return DA.loading;
+  if(typeof fetch!=="function"){DA.idx=null;return DA.loading=Promise.resolve(null);}
+  return DA.loading=fetch(DLG_DIR+"dlg.json").then(r=>r.ok?r.json():null).then(j=>DA.idx=j).catch(()=>DA.idx=null);
+}
+async function dlgClip(key){
+  const idx=await dlgIdx(); if(!idx) return null; const e=idx.clips[key]; if(!e) return null;
+  if(!DA.bufs[e[0]]) DA.bufs[e[0]]=fetch(DLG_DIR+idx.files[e[0]]).then(r=>{if(!r.ok) throw new Error("bundle");return r.arrayBuffer();}).catch(x=>{delete DA.bufs[e[0]];throw x;});
+  const b=await DA.bufs[e[0]]; return b.slice(e[1],e[1]+e[2]);
+}
+// g: "m" | "f" for a dialogue line, "" for a single word
+async function dlgSpeak(text,g){
+  if(!text) return; unlockAudio(); stopAudio(); const tok=AUD.token;
+  try{ const c=await dlgClip((g?g+"|":"")+normKey(text)); if(tok!==AUD.token) return; if(c) return await playBuf(c,tok); }catch(e){}
+  try{ const c=await clipFor(text); if(tok!==AUD.token) return; if(c) return await playBuf(c,tok); }catch(e){}
+  if(tok!==AUD.token) return;
+  return deviceSpeak(text,tok,g==="m"?0.75:g==="f"?1.15:1);
+}
+function dlgStop(){DL.run=null; try{DL.sr&&DL.sr.abort();}catch(e){} DL.sr=null; if(DL.rec){try{DL.rec.done();}catch(e){}} stopAudio();}
+const dlgCur=()=>DLGS.find(d=>d.id===cur.arg);
+const dlgName=(d,g)=>d.r[g][0];
+
+function vDialogs(el){
+  const st=dlgSt(), heard=DLGS.filter(d=>st[d.id]&&st[d.id].l).length, said=DLGS.filter(d=>st[d.id]&&st[d.id].p!=null).length;
+  el.innerHTML=`
+  <div><h1 class="sec-title">حوارات</h1><p class="muted" style="margin:4px 0 0">${DLGS.length} حواراً بين شخصين تركيين، رجل وامرأة، في مواقف حياتك في إسطنبول. في كل حوار ثلاث خطوات: استمع، ثم افهم كل كلمة، ثم شارك بصوتك وخذ أحد الدورين.</p></div>
+  <section class="card" style="display:grid;gap:8px">
+    <div class="row" style="justify-content:space-between"><span style="font-weight:600">شاركت في ${said} من ${DLGS.length}</span><span class="muted" style="font-size:12.5px">استمعت إلى ${heard}</span></div>
+    <div class="progress"><i style="width:${said/DLGS.length*100}%"></i></div>
+  </section>
+  <div class="dl-list">${DLGS.map((d,i)=>{const s=st[d.id]||{};return `<button class="dl-item ${s.p!=null?"done":""}" data-go="dialog" data-arg="${d.id}">
+    <span class="em" aria-hidden="true">${d.em}</span>
+    <div style="min-width:0"><b>${i+1}. ${esc(d.t)}</b><small class="tr" style="font-size:13.5px">${esc(d.tt)}</small><small>${esc(d.d)}</small></div>
+    <span class="st"><span class="pill c">${d.lvl}</span>${s.p!=null?`<span class="pill">${s.p>=0?s.p+"%":"✓"}</span>`:s.l?`<span class="pill g">استمعت</span>`:""}</span>
+  </button>`;}).join("")}</div>`;
+}
+
+function dlgWords(text){
+  return esc(text).replace(/[A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû]+(?:&#39;[A-Za-zçğıöşüâîû]+)?/g,m=>{const w=m.replace(/&#39;/g,"'"); return `<span class="wd" data-w="${esc(w)}">${m}</span>`;});
+}
+function dlgBubble(d,i,o={}){
+  const [g,t,a]=d.L[i];
+  const tl=o.words?dlgWords(t):esc(t);
+  const al=o.tr===false?"":o.tr==="btn"?(DL.show[i]?`<div class="al">${esc(a)}</div>`:`<button class="rv" data-rv="${i}">الترجمة</button>`):`<div class="al">${esc(a)}</div>`;
+  return `<div class="bub ${g} ${o.on?"on":""} ${o.me?"me":""}" data-li="${i}">
+    <div class="who">${esc(dlgName(d,g))}${o.me?" · أنت":""}</div>
+    <div class="row2"><button class="speak" data-dl="${i}" aria-label="استمع">${IC.spk}</button><div style="min-width:0;flex:1;display:grid;gap:3px"><div class="tl">${tl}</div>${al}</div></div>
+  </div>`;
+}
+function dlgMark(el,i){el.querySelectorAll(".bub").forEach(b=>b.classList.toggle("on",+b.dataset.li===i)); const b=el.querySelector(`.bub[data-li="${i}"]`); if(b&&b.scrollIntoView) b.scrollIntoView({block:"nearest",behavior:"smooth"});}
+
+function vDialog(el){
+  const d=dlgCur(); if(!d){cur.view="dialogs"; return vDialogs(el);}
+  const idx=DLGS.indexOf(d), st=dlgSt()[d.id]||{};
+  if(DL.id!==d.id){DL.id=d.id; DL.tab="listen"; DL.show={}; DL.p=null;}
+  if(DL.stt===undefined){DL.stt=null; sttMode().then(m=>{DL.stt=m; if(cur.view==="dialog"&&DL.tab==="play") render();}).catch(()=>{});}
+  const tabs=[["listen","١ استمع","الحوار كاملاً"],["read","٢ افهم","معنى كل كلمة"],["play","٣ شارك","خذ دوراً وتكلّم"]];
+  el.innerHTML=`
+  <div class="row" style="justify-content:space-between"><button class="back" data-go="dialogs">${IC.arrow} كل الحوارات</button><span class="muted" style="font-size:13px">${idx+1} / ${DLGS.length}</span></div>
+  <section class="card" style="display:grid;gap:10px">
+    <div class="dl-head"><span class="em" aria-hidden="true">${d.em}</span><div style="min-width:0"><h1 class="sec-title" style="font-size:22px">${esc(d.t)}</h1><div class="tr muted">${esc(d.tt)}</div></div><span class="pill c" style="margin-inline-start:auto">${d.lvl}</span></div>
+    <p style="margin:0">${esc(d.d)}.</p>
+    <div class="dl-who"><span><i style="background:var(--cobalt)"></i>${esc(d.r.m[0])} · ${esc(d.r.m[1])}</span><span><i style="background:var(--bole)"></i>${esc(d.r.f[0])} · ${esc(d.r.f[1])}</span></div>
+  </section>
+  <div class="dl-steps">${tabs.map(([k,l,s])=>`<button data-dt="${k}" aria-pressed="${DL.tab===k}">${l}<small>${s}</small></button>`).join("")}</div>
+  <div id="dlBody" style="display:grid;gap:12px"></div>`;
+  el.querySelectorAll("[data-dt]").forEach(b=>b.onclick=()=>{dlgStop(); DL.tab=b.dataset.dt; render();});
+  const body=$("#dlBody",el);
+  if(DL.tab==="listen") dlgListen(body,d,st);
+  else if(DL.tab==="read") dlgRead(body,d);
+  else dlgPlay(body,d);
+  el.addEventListener("click",e=>{
+    const s=e.target.closest("[data-dl]"); if(s){e.stopPropagation(); if(DL.tab==="play"&&DL.p&&DL.p.phase==="play") return; DL.run=null; const i=+s.dataset.dl; dlgMark(el,i); dlgSpeak(d.L[i][1],d.L[i][0]).finally(()=>{if(!DL.run) el.querySelectorAll(".bub.on").forEach(b=>b.classList.remove("on"));}); return;}
+    const r=e.target.closest("[data-rv]"); if(r){DL.show[+r.dataset.rv]=1; r.outerHTML=`<div class="al">${esc(d.L[+r.dataset.rv][2])}</div>`; return;}
+    const w=e.target.closest(".wd"); if(w){dlgWordPop(el,w); return;}
+  });
+}
+
+function dlgListen(body,d,st){
+  body.innerHTML=`
+  <div class="row" style="justify-content:space-between">
+    <button class="btn pri" id="dlAll">${DL.run?IC.stop+" إيقاف":IC.spk+" شغّل الحوار كاملاً"}</button>
+    <label class="row" style="gap:6px;font-size:13.5px"><input type="checkbox" id="dlTr" ${DL.tr?"checked":""}> الترجمة</label>
+  </div>
+  <p class="muted" style="margin:0;font-size:13px">استمع أكثر من مرة. اضغط زر الصوت بجانب أي جملة لتعيدها وحدها.</p>
+  <div class="dl-chat">${d.L.map((_,i)=>dlgBubble(d,i,{tr:DL.tr})).join("")}</div>
+  <button class="btn" id="dlNext" style="justify-self:center">انتقل إلى «افهم»</button>`;
+  const main=body.parentElement;
+  $("#dlTr",body).onchange=e=>{DL.tr=e.target.checked; body.querySelectorAll(".al").forEach(a=>a.hidden=!DL.tr);};
+  $("#dlNext",body).onclick=()=>{dlgStop(); DL.tab="read"; render(); window.scrollTo({top:0});};
+  const btn=$("#dlAll",body);
+  btn.onclick=async()=>{
+    if(DL.run){dlgStop(); btn.innerHTML=IC.spk+" شغّل الحوار كاملاً"; main.querySelectorAll(".bub.on").forEach(b=>b.classList.remove("on")); return;}
+    const run=DL.run={}; btn.innerHTML=IC.stop+" إيقاف";
+    for(let i=0;i<d.L.length;i++){
+      if(DL.run!==run) return; dlgMark(main,i);
+      await dlgSpeak(d.L[i][1],d.L[i][0]); if(DL.run!==run) return; await sleep(450);
+    }
+    if(DL.run!==run) return; DL.run=null;
+    main.querySelectorAll(".bub.on").forEach(b=>b.classList.remove("on")); btn.innerHTML=IC.spk+" شغّل الحوار كاملاً";
+    const s=dlgSt(); if(!(s[d.id]&&s[d.id].l)){ s[d.id]=Object.assign(s[d.id]||{},{l:1}); addXP(5); toast("+5 نقاط · استمعت إلى الحوار كاملاً"); } else save();
+  };
+}
+
+function dlgRead(body,d){
+  body.innerHTML=`
+  <p class="muted" style="margin:0;font-size:13.5px">اضغط أي كلمة لترى معناها وتسمع نطقها. حاول أن تفهم الجملة وحدك، ثم اضغط «الترجمة» تحتها لتتأكد.</p>
+  <div class="dl-chat">${d.L.map((_,i)=>dlgBubble(d,i,{words:true,tr:"btn"})).join("")}</div>
+  <button class="btn pri" id="dlNext" style="justify-self:center">${IC.mic} فهمته، إلى «شارك»</button>`;
+  $("#dlNext",body).onclick=()=>{dlgStop(); DL.tab="play"; render(); window.scrollTo({top:0});};
+}
+function dlgWordPop(el,w){
+  el.querySelectorAll(".wd.sel").forEach(x=>x.classList.remove("sel")); w.classList.add("sel");
+  const raw=w.dataset.w, k=trLow(raw), m=DLG_W[k]||DLG_W[k.replace(/'.*$/,"")]||"";
+  let p=$(".dl-word",el); if(!p){p=document.createElement("div"); p.className="dl-word"; p.setAttribute("role","dialog"); el.appendChild(p);}
+  p.innerHTML=`<button class="speak" id="dwS" aria-label="استمع">${IC.spk}</button><div style="min-width:0"><div class="w">${esc(raw)}</div><div class="m">${m?esc(m):'<span class="muted">لا يوجد معنى مسجّل لهذه الكلمة</span>'}</div></div><button class="x" aria-label="إغلاق">×</button>`;
+  const say=()=>dlgSpeak(raw,""); say();
+  $("#dwS",p).onclick=e=>{e.stopPropagation(); say();};
+  $(".x",p).onclick=e=>{e.stopPropagation(); p.remove(); w.classList.remove("sel");};
+}
+
+/* ---- speaking: compare what was heard with the line, word by word ---- */
+function dlgNorm(s){return normKey(String(s).replace(/(\d+)[.,](\d+)/g,"$1$2")).replace(/\d+/g,n=>" "+trNum(+n)+" ").replace(/[-–]/g," ").replace(/[âä]/g,"a").replace(/î/g,"i").replace(/û/g,"u").split(" ").filter(Boolean);}
+function lev(a,b){const m=a.length,n=b.length; if(!m||!n) return m||n; let p=Array.from({length:n+1},(_,j)=>j); for(let i=1;i<=m;i++){const c=[i]; for(let j=1;j<=n;j++) c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1)); p=c;} return p[n];}
+function dlgScore(target,heard){
+  const T=target.split(/\s+/).filter(Boolean), H=dlgNorm(heard).join(""), Hw=dlgNorm(heard);
+  let j=0; const ok=T.map(tw=>{
+    const w=dlgNorm(tw).join(""); if(!w) return true;
+    for(let k=j;k<Math.min(Hw.length,j+4);k++){ const h=Hw[k], h2=h+(Hw[k+1]||""); const sim=x=>1-lev(w,x)/Math.max(w.length,x.length);
+      if(sim(h)>=0.72){j=k+1;return true;} if(Hw[k+1]&&sim(h2)>=0.8){j=k+2;return true;} }
+    return H.includes(w)&&w.length>3;
+  });
+  return {pct:Math.round(100*ok.filter(Boolean).length/T.length),ok,T};
+}
+function dlgListenMic(){
+  return new Promise(async(res,rej)=>{
+    try{
+      if(DL.stt==="browser"){
+        const r=new SRAPI(); r.lang="tr-TR"; r.interimResults=true; r.maxAlternatives=1; r.continuous=false; let txt="";
+        r.onresult=e=>{let t="";for(let i=0;i<e.results.length;i++) t+=e.results[i][0].transcript; txt=t; const h=document.getElementById("dlHeard"); if(h) h.textContent=t;};
+        r.onerror=e=>{DL.sr=null; rej({code:e.error==="not-allowed"||e.error==="service-not-allowed"?"mic_denied":e.error==="no-speech"?"no_speech":e.error==="aborted"?"aborted":"stt_error"});};
+        r.onend=()=>{DL.sr=null; res(txt.trim());};
+        DL.sr=r; r.start();
+      }else if(DL.stt==="server"){
+        const R=await recStart(); DL.rec=R; await R.finished; DL.rec=null;
+        const wav=await recStop(R); if(!wav) return rej({code:"no_speech"});
+        res(await sttServer(wav,"tr"));
+      }else rej({code:"stt_error"});
+    }catch(e){DL.rec=null; rej(e);}
+  });
+}
+
+function dlgPlay(body,d){
+  const P=DL.p;
+  if(!P){
+    const self=!DL.stt;
+    body.innerHTML=`
+    <section class="card" style="display:grid;gap:12px">
+      <div class="eyebrow">اختر دورك</div>
+      <p style="margin:0">يتكلم الطرف الآخر بصوته، وحين يأتي دورك تظهر جملتك فتنطقها${self?" بصوت عالٍ":" بالميكروفون فيقيّم أوزان نطقك تقريبياً"}.</p>
+      <div class="grid2" style="gap:8px">${["m","f"].map(g=>`<button class="btn" data-role="${g}" style="padding:12px"><i style="width:10px;height:10px;border-radius:50%;background:var(${g==="m"?"--cobalt":"--bole"})"></i>${esc(d.r[g][0])} · ${esc(d.r[g][1])}</button>`).join("")}</div>
+      <label class="row" style="gap:6px;font-size:13.5px"><input type="checkbox" id="dlHide" ${DL.hide?"checked":""}> تحدٍّ: أخفِ جملتي التركية وأظهر معناها العربي فقط</label>
+      ${self?`<p class="notice" style="margin:0;font-size:13px">${IN_CLAUDE?"الميكروفون لا يعمل داخل Claude، فانطق جملتك بصوت عالٍ ثم اضغط «قلتها» لتسمع النطق الصحيح وتقارن. التقييم بالميكروفون يعمل في نسخة أوزان على هاتفك (Chrome أو Safari).":"المتصفح لا يدعم التعرّف على الكلام. انطق جملتك بصوت عالٍ ثم اضغط «قلتها» لتسمع النطق الصحيح وتقارن. جرّب Chrome أو Safari للتقييم بالميكروفون."}</p>`:`<p class="muted" style="margin:0;font-size:12.5px">التقييم تقريبي: يعتمد على ما يفهمه المتصفح من كلامك، فتكلّم بوضوح وفي مكان هادئ.</p>`}
+    </section>`;
+    $("#dlHide",body).onchange=e=>{DL.hide=e.target.checked;};
+    body.querySelectorAll("[data-role]").forEach(b=>b.onclick=()=>{DL.p={role:b.dataset.role,i:0,sc:[],phase:"play",heard:"",res:null}; render(); dlgPNext(d);});
+    return;
+  }
+  const me=P.role, upto=P.phase==="end"?d.L.length:P.i+(P.phase==="play"?1:0);
+  let h=`<div class="row" style="justify-content:space-between"><span class="muted" style="font-size:13px">دورك: <b style="color:var(${me==="m"?"--cobalt":"--bole"})">${esc(d.r[me][0])}</b></span><button class="btn sm ghost" id="dlRe">غيّر الدور</button></div>
+  <div class="progress"><i style="width:${Math.min(1,P.i/d.L.length)*100}%"></i></div>
+  <div class="dl-chat">${d.L.slice(0,upto).map((l,i)=>dlgBubble(d,i,{tr:l[0]===me?true:DL.tr,me:l[0]===me,on:P.phase==="play"&&i===P.i})).join("")}</div>`;
+  if(P.phase==="turn"||P.phase==="result"){
+    const [g,t,a]=d.L[P.i], R=P.res;
+    const tl=R?R.T.map((w,k)=>`<span class="${R.ok[k]?"ok":"no"}">${esc(w)}</span>`).join(" "):DL.hide?`<span class="muted" style="font-family:var(--f-body);font-size:15px">قلها بالتركية…</span>`:esc(t);
+    h+=`<div class="dl-turn">
+      <div class="eyebrow">دورك · ${esc(d.r[g][0])}</div>
+      <div class="tl">${tl}</div>
+      <div style="font-size:15px">${esc(a)}</div>
+      ${R?`<div class="dl-score" style="color:var(${R.pct>=80?"--good":R.pct>=55?"--gold":"--bad"})">${R.pct}%</div>
+        <div style="text-align:center;font-weight:600">${R.pct>=85?"ممتاز! نطق واضح.":R.pct>=60?"جيد. الكلمات الحمراء تحتاج وضوحاً أكثر.":"حاول مرة أخرى ببطء ووضوح."}</div>
+        <div class="dl-heard">سمعت: <bdi>${esc(P.heard||"…")}</bdi></div>`:""}
+      ${DL.stt?`<button class="dl-mic ${P.phase==="rec"?"rec":""}" id="dlMic" aria-label="تكلّم">${IC.mic}</button><div class="dl-heard" id="dlHeard">${R?"":"اضغط الميكروفون وانطق الجملة"}</div>`:""}
+      <div class="row" style="justify-content:center">
+        <button class="btn sm" id="dlModel">${IC.spk} استمع للنطق</button>
+        ${DL.stt?(R?`<button class="btn sm pri" id="dlGo">التالي</button>`:`<button class="btn sm ghost" id="dlSkip">تخطَّ</button>`):`<button class="btn pri" id="dlSaid">${IC.check} قلتها</button>`}
+      </div>
+    </div>`;
+  }
+  if(P.phase==="end"){
+    const nums=P.sc.filter(x=>x!=null&&x>=0), avg=nums.length?Math.round(nums.reduce((a,b)=>a+b,0)/nums.length):null, nx=DLGS[DLGS.indexOf(d)+1];
+    h+=`<section class="card" style="text-align:center;display:grid;gap:10px;justify-items:center;padding:22px 16px">
+      <div class="eyebrow">انتهى الحوار</div>
+      ${avg!=null?`<div style="font-family:var(--f-tr);font-size:44px;font-weight:700">${avg}%</div><p style="margin:0">${avg>=85?"رائع! تتكلم مثل أهل إسطنبول.":avg>=60?"جيد جداً. أعد الحوار مرة لتثبّت النطق.":"بداية جيدة. استمع مرة أخرى ثم أعد المحاولة."}</p>`:`<div style="font-size:40px">👏</div><p style="margin:0">أحسنت! أدّيت دورك كاملاً.</p>`}
+      <div class="row" style="justify-content:center"><button class="btn" id="dlSwap">أعده بالدور الآخر</button>${nx?`<button class="btn pri" data-go="dialog" data-arg="${nx.id}">الحوار التالي: ${esc(nx.t)}</button>`:`<button class="btn pri" data-go="dialogs">كل الحوارات</button>`}</div>
+    </section>`;
+  }
+  body.innerHTML=h;
+  const last=body.querySelector(".dl-turn")||body.querySelector(".bub.on")||(P.phase==="end"?body.lastElementChild:null);
+  if(last&&last.scrollIntoView) setTimeout(()=>last.scrollIntoView({block:"nearest",behavior:"smooth"}),30);
+  $("#dlRe",body).onclick=()=>{dlgStop(); DL.p=null; render();};
+  const sw=$("#dlSwap",body); if(sw) sw.onclick=()=>{dlgStop(); DL.p={role:me==="m"?"f":"m",i:0,sc:[],phase:"play",heard:"",res:null}; render(); dlgPNext(d);};
+  const line=d.L[P.i];
+  const mo=$("#dlModel",body); if(mo) mo.onclick=()=>dlgSpeak(line[1],line[0]);
+  const adv=v=>{P.sc.push(v); P.i++; P.res=null; P.heard=""; P.best=undefined; dlgPNext(d);};
+  const go2=$("#dlGo",body); if(go2) go2.onclick=()=>adv(P.best);
+  const sk=$("#dlSkip",body); if(sk) sk.onclick=()=>{stopAudio(); adv(null);};
+  const sd=$("#dlSaid",body); if(sd) sd.onclick=async()=>{sd.disabled=true; const run=DL.run={}; await dlgSpeak(line[1],line[0]); if(DL.run!==run) return; DL.run=null; adv(-1);};
+  const mic=$("#dlMic",body); if(mic) mic.onclick=async()=>{
+    if(P.phase==="rec"){ try{DL.sr&&DL.sr.stop();}catch(e){} if(DL.rec) DL.rec.done(); return; }
+    stopAudio(); P.phase="rec"; mic.classList.add("rec"); const hh=$("#dlHeard",body); if(hh) hh.textContent="أستمع…";
+    try{
+      const txt=await dlgListenMic(); if(cur.view!=="dialog"||DL.p!==P) return;
+      P.phase="result";
+      if(!txt){P.res=null; P.phase="turn"; render(); toast("لم أسمع شيئاً. اضغط الميكروفون وتكلّم بوضوح."); return;}
+      P.heard=txt; P.res=dlgScore(line[1],txt); P.best=Math.max(P.best??0,P.res.pct); render();
+    }catch(e){ if(DL.p!==P) return; P.phase=P.res?"result":"turn"; render(); if(!(e&&e.code==="aborted")) toast(voiceErr(e),3500); }
+  };
+}
+async function dlgPNext(d){
+  const P=DL.p; if(!P) return;
+  while(P.i<d.L.length&&d.L[P.i][0]!==P.role){
+    P.phase="play"; if(cur.view==="dialog") render();
+    const run=DL.run={}; await sleep(250); if(DL.run!==run||DL.p!==P) return;
+    await dlgSpeak(d.L[P.i][1],d.L[P.i][0]); if(DL.run!==run||DL.p!==P) return;
+    DL.run=null; await sleep(300); if(DL.p!==P) return; P.i++;
+  }
+  if(P.i>=d.L.length){
+    P.phase="end";
+    const s=dlgSt(), o=s[d.id]||(s[d.id]={}), nums=P.sc.filter(x=>x!=null&&x>=0), avg=nums.length?Math.round(nums.reduce((a,b)=>a+b,0)/nums.length):-1;
+    o.p=Math.max(o.p??-1,avg); o.l=1; addXP(10+(avg>=80?5:0));
+  }else{ P.phase="turn"; P.res=null; P.heard=""; }
+  if(cur.view==="dialog"&&DL.tab==="play") render();
+}
+
 /* ================= search ================= */
 const SR={q:""};
 // loose matching: Turkish letters fold to plain Latin, Arabic drops vowel marks and unifies alef/ya/ta marbuta
@@ -3325,7 +3934,8 @@ function vSettings(el){
   $("#sGoal",el).onchange=e=>{S.goal=+e.target.value;save();toast("تم تحديث الهدف");};
   $("#sTts",el).onchange=e=>{S.ttsVoice=e.target.value;save();};
   $("#sDl",el).onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent="جارٍ التنزيل…";
-    try{const idx=await loadIdx(); if(!idx) throw 0; for(let i=0;i<idx.files.length;i++){b.textContent="جارٍ التنزيل… "+(i+1)+"/"+idx.files.length; await getBundle(i);} b.textContent="تم تنزيل كل الأصوات";}
+    try{const idx=await loadIdx(); if(!idx) throw 0; for(let i=0;i<idx.files.length;i++){b.textContent="جارٍ التنزيل… "+(i+1)+"/"+idx.files.length; await getBundle(i);}
+      const dx=await dlgIdx(); if(dx) for(let i=0;i<dx.files.length;i++){b.textContent="أصوات الحوارات… "+(i+1)+"/"+dx.files.length; await dlgClip(Object.keys(dx.clips).find(k=>dx.clips[k][0]===i));} b.textContent="تم تنزيل كل الأصوات";}
     catch(x){b.disabled=false;b.textContent="تعذّر التنزيل. حاول مجدداً";}};
   $("#sTest",el).onclick=async()=>{const o=$("#sDiag",el); o.textContent="أختبر الصوت…"; const r=await audioCheck(); o.innerHTML=r.map(x=>esc(x)).join("<br>");};
   if(TTS){

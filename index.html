@@ -357,6 +357,15 @@ td.tr{text-align:left;font-weight:600}
 .dl-mic.rec{background:var(--bole);animation:dlpulse 1.1s infinite}
 @keyframes dlpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 .dl-score{font-family:var(--f-tr);font-size:30px;font-weight:700;text-align:center}
+.st-text{display:grid;gap:2px;padding:10px}
+.st-line{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-radius:12px;transition:background .2s}
+.st-line.on{background:var(--soft-turq)}
+.st-line .speak{width:30px;height:30px;margin-top:3px}
+.st-line .tl{font-family:var(--f-tr);direction:ltr;text-align:left;font-size:18px;line-height:1.6;font-weight:500}
+.st-line .al{font-size:14px;color:var(--muted)}
+.st-line .rv{border:0;background:none;color:var(--muted);font-size:12.5px;padding:0;text-align:start;text-decoration:underline dotted;justify-self:start}
+.st-line .wd{cursor:pointer;border-radius:5px;padding:0 1px;border-bottom:1px dotted color-mix(in srgb,var(--muted) 60%,transparent)}
+.st-line .wd:hover,.st-line .wd.sel{background:var(--soft-gold)}
 .dl-heard{font-family:var(--f-tr);text-align:center;color:var(--muted);font-size:15px;min-height:1.5em}
 </style>
 
@@ -502,7 +511,7 @@ async function playBuf(ab,tok){
   const url=URL.createObjectURL(new Blob([ab],{type:"audio/mpeg"}));
   try{
     const p=getPlayer(); p.muted=false; p.onended=p.onpause=p.onerror=null;
-    p.src=url; await p.play(); AUD.diag.push("play:media");
+    p.src=url; try{p.defaultPlaybackRate=p.playbackRate=AUD.rate||1;}catch(e){} await p.play(); AUD.diag.push("play:media");
     if(tok!==AUD.token){p.pause();URL.revokeObjectURL(url);return;}
     return await new Promise(res=>{const done=()=>{p.onended=p.onpause=p.onerror=null;URL.revokeObjectURL(url);res();}; p.onended=done; p.onpause=done; p.onerror=done;});
   }catch(e){ URL.revokeObjectURL(url); AUD.diag.push("media:"+(e&&e.name)); }
@@ -511,7 +520,7 @@ async function playBuf(ab,tok){
   if(tok!==AUD.token) return;
   if(ctx.state!=="running") await ctx.resume().catch(()=>{});
   AUD.diag.push("play:webaudio:"+ctx.state);
-  return await new Promise(res=>{const s=ctx.createBufferSource(); s.buffer=b; s.connect(ctx.destination); s.onended=()=>res(); AUD.src=s; s.start();});
+  return await new Promise(res=>{const s=ctx.createBufferSource(); s.buffer=b; try{s.playbackRate.value=AUD.rate||1;}catch(e){} s.connect(ctx.destination); s.onended=()=>res(); AUD.src=s; s.start();});
 }
 async function audioCheck(){
   const out=[]; unlockAudio();
@@ -541,7 +550,7 @@ function deviceSpeak(text,tok,pitch){
   });
 }
 async function speak(text){
-  if(!text) return; unlockAudio(); stopAudio(); const tok=AUD.token;
+  if(!text) return; unlockAudio(); stopAudio(); const tok=AUD.token; AUD.rate=1;
   try{ const c=await clipFor(text); if(tok!==AUD.token) return; if(c) return await playBuf(c,tok); }catch(e){}
   try{ const ab=await serverTTS(text); if(tok!==AUD.token) return; if(ab) return await playBuf(ab,tok); }catch(e){}
   if(tok!==AUD.token) return;
@@ -2208,12 +2217,12 @@ const mastered=()=>Object.values(S.cards).filter(c=>c.box>=3).length;
 const dueCount=()=>{const d=dayNum();return Object.values(S.cards).filter(c=>c.due<=d).length;};
 
 /* ================= router ================= */
-const TABS=[["home","الرئيسية","home"],["lessons","الدروس","book"],["dialogs","حوارات","talk"],["vocab","المفردات","cards"],["practice","التمارين","target"],["tutor","المعلّم","chat"],["tools","الأدوات","tool"]];
+const TABS=[["home","الرئيسية","home"],["lessons","الدروس","book"],["dialogs","استمع","talk"],["vocab","المفردات","cards"],["practice","التمارين","target"],["tutor","المعلّم","chat"],["tools","الأدوات","tool"]];
 let cur={view:"home",arg:null};
 function go(view,arg){if(DL.run||DL.sr||DL.rec) dlgStop(); cur={view,arg:arg??null}; try{history.replaceState(null,"","#"+view);}catch(e){} render(); window.scrollTo({top:0});}
 function navRender(){
   $("#nav").innerHTML=TABS.map(([k,l,i])=>`<button data-go="${k}" ${cur.view===k?'aria-current="page"':""}>${IC[i]}<span>${l}</span></button>`).join("");
-  if(cur.view==="dialog"){const b=$('#nav [data-go="dialogs"]'); if(b) b.setAttribute("aria-current","page");}
+  if(["dialog","stories","story"].includes(cur.view)){const b=$('#nav [data-go="dialogs"]'); if(b) b.setAttribute("aria-current","page");}
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]"); if(b){go(b.dataset.go,b.dataset.arg);}});
 $("#brand").onclick=()=>go("home"); $("#setBtn").onclick=()=>go("settings"); $("#srchBtn").onclick=()=>go("search");
@@ -2221,7 +2230,7 @@ $("#brand").onclick=()=>go("home"); $("#setBtn").onclick=()=>go("settings"); $("
 function render(){
   navRender(); hdr();
   const m=$("#main");
-  const v={home:vHome,lessons:vLessons,lesson:vLesson,unit:vUnit,vocab:vVocab,practice:vPractice,tutor:vTutor,dialogs:vDialogs,dialog:vDialog,tools:vTools,settings:vSettings,vatan:vVatan,search:vSearch}[cur.view]||vHome;
+  const v={home:vHome,lessons:vLessons,lesson:vLesson,unit:vUnit,vocab:vVocab,practice:vPractice,tutor:vTutor,dialogs:vDialogs,dialog:vDialog,stories:vStories,story:vStory,tools:vTools,settings:vSettings,vatan:vVatan,search:vSearch}[cur.view]||vHome;
   m.innerHTML=""; const el=document.createElement("div"); el.className="view"; m.appendChild(el); v(el);
 }
 
@@ -2262,6 +2271,11 @@ function vHome(el){
   <button class="action" data-go="dialogs">
     <div class="ic" style="background:var(--soft-turq);color:var(--turq)">${IC.talk}</div>
     <div style="min-width:0"><span>جديد · ${DLGS.length} حواراً بصوتين</span><b>حوارات من حياتك في إسطنبول</b><span>استمع إلى تركيَّين يتحدثان، وافهم كل كلمة، ثم خذ دوراً وتكلّم</span></div>
+  </button>
+
+  <button class="action" data-go="stories">
+    <div class="ic" style="background:var(--soft-gold);color:var(--gold)">${IC.book}</div>
+    <div style="min-width:0"><span>جديد · ${STORIES.length} قصص مسموعة</span><b>قصص قصيرة سهلة</b><span>اقرأ وأنت تسمع، واضغط أي كلمة لمعناها، ثم أجب عن الأسئلة</span></div>
   </button>
 
   <button class="action" data-go="vatan">
@@ -3175,8 +3189,8 @@ async function dlgClip(key){
   const b=await DA.bufs[e[0]]; return b.slice(e[1],e[1]+e[2]);
 }
 // g: "m" | "f" for a dialogue line, "" for a single word
-async function dlgSpeak(text,g){
-  if(!text) return; unlockAudio(); stopAudio(); const tok=AUD.token;
+async function dlgSpeak(text,g,rate){
+  if(!text) return; unlockAudio(); stopAudio(); const tok=AUD.token; AUD.rate=rate||1;
   try{ const c=await dlgClip((g?g+"|":"")+normKey(text)); if(tok!==AUD.token) return; if(c) return await playBuf(c,tok); }catch(e){}
   try{ const c=await clipFor(text); if(tok!==AUD.token) return; if(c) return await playBuf(c,tok); }catch(e){}
   if(tok!==AUD.token) return;
@@ -3188,7 +3202,7 @@ const dlgName=(d,g)=>d.r[g][0];
 
 function vDialogs(el){
   const st=dlgSt(), heard=DLGS.filter(d=>st[d.id]&&st[d.id].l).length, said=DLGS.filter(d=>st[d.id]&&st[d.id].p!=null).length;
-  el.innerHTML=`
+  el.innerHTML=`${dlgSwitch("d")}
   <div><h1 class="sec-title">حوارات</h1><p class="muted" style="margin:4px 0 0">${DLGS.length} حواراً بين شخصين تركيين، رجل وامرأة، في مواقف حياتك في إسطنبول. في كل حوار ثلاث خطوات: استمع، ثم افهم كل كلمة، ثم شارك بصوتك وخذ أحد الدورين.</p></div>
   <section class="card" style="display:grid;gap:8px">
     <div class="row" style="justify-content:space-between"><span style="font-weight:600">شاركت في ${said} من ${DLGS.length}</span><span class="muted" style="font-size:12.5px">استمعت إلى ${heard}</span></div>
@@ -3202,7 +3216,7 @@ function vDialogs(el){
 }
 
 function dlgWords(text){
-  return esc(text).replace(/[A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû]+(?:&#39;[A-Za-zçğıöşüâîû]+)?/g,m=>{const w=m.replace(/&#39;/g,"'"); return `<span class="wd" data-w="${esc(w)}">${m}</span>`;});
+  return String(text).split(/([A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû]+(?:['’][A-Za-zçğıöşüâîû]+)?)/).map((p,i)=>i%2?`<span class="wd" data-w="${esc(p)}">${esc(p)}</span>`:esc(p)).join("");
 }
 function dlgBubble(d,i,o={}){
   const [g,t,a]=d.L[i];
@@ -3397,6 +3411,225 @@ async function dlgPNext(d){
     o.p=Math.max(o.p??-1,avg); o.l=1; addXP(10+(avg>=80?5:0));
   }else{ P.phase="turn"; P.res=null; P.heard=""; }
   if(cur.view==="dialog"&&DL.tab==="play") render();
+}
+
+const STORIES=[
+{id:"ali",em:"👨‍🏫",lvl:"A1",g:"m",t:"اسمي علي",tt:"Benim adım Ali",S:[
+["Benim adım Ali.","اسمي علي."],
+["Otuz yaşındayım.","عمري ثلاثون عاماً."],
+["İstanbul'da yaşıyorum.","أعيش في إسطنبول."],
+["Küçük bir evim var.","عندي بيت صغير."],
+["Evim Üsküdar'da, denize yakın.","بيتي في أسكدار، قريب من البحر."],
+["Ben öğretmenim.","أنا معلّم."],
+["Her sabah okula otobüsle gidiyorum.","كل صباح أذهب إلى المدرسة بالحافلة."],
+["Öğrencilerimi çok seviyorum.","أحب طلابي كثيراً."],
+["Akşam eve geliyorum ve yemek yapıyorum.","في المساء أعود إلى البيت وأطبخ."],
+["Sonra kitap okuyorum.","ثم أقرأ كتاباً."],
+["Hayatım basit ama mutluyum.","حياتي بسيطة لكني سعيد."]],
+Q:[["ما عمل علي؟",["معلّم","طبيب","سائق"]],["أين بيته؟",["في أسكدار","في الفاتح","في أنقرة"]],["كيف يذهب إلى المدرسة؟",["بالحافلة","بالمترو","مشياً"]]]},
+
+{id:"kahvalti",em:"🍳",lvl:"A1",g:"f",t:"فطور الأحد",tt:"Pazar kahvaltısı",S:[
+["Bugün pazar.","اليوم الأحد."],
+["Ayşe erken kalkıyor.","عائشة تستيقظ باكراً."],
+["Mutfağa gidiyor ve çay yapıyor.","تذهب إلى المطبخ وتحضّر الشاي."],
+["Masaya peynir, zeytin, domates ve yumurta koyuyor.","تضع على الطاولة جبناً وزيتوناً وطماطم وبيضاً."],
+["Sonra fırından sıcak ekmek alıyor.","ثم تشتري خبزاً ساخناً من الفرن."],
+["Annesi ve babası da masaya geliyor.","ويأتي أمها وأبوها إلى الطاولة أيضاً."],
+["Hep birlikte kahvaltı yapıyorlar.","يفطرون جميعاً معاً."],
+["Babası \"Çay çok güzel olmuş\" diyor.","يقول أبوها: «الشاي صار طيباً جداً»."],
+["Ayşe gülüyor.","عائشة تضحك."],
+["Pazar kahvaltısı uzun sürüyor.","فطور الأحد يطول."]],
+Q:[["أي يوم اليوم؟",["الأحد","الجمعة","الاثنين"]],["ماذا تحضّر عائشة في المطبخ؟",["الشاي","القهوة","العصير"]],["من أين تشتري الخبز؟",["من الفرن","من السوق","من المطعم"]]]},
+
+{id:"kedi",em:"🐈",lvl:"A1",g:"m",t:"القطة الضائعة",tt:"Kayıp kedi",S:[
+["Zeynep'in bir kedisi var.","لزينب قطة."],
+["Kedinin adı Pamuk.","اسم القطة «بامُق» (يعني: قطن)."],
+["Pamuk beyaz ve çok tatlı.","بامُق بيضاء ولطيفة جداً."],
+["Bir gün Pamuk evde yok.","في أحد الأيام لم تكن بامُق في البيت."],
+["Zeynep çok üzgün.","زينب حزينة جداً."],
+["Bahçeye bakıyor, sokağa bakıyor.","تبحث في الحديقة، وتبحث في الشارع."],
+["Komşusuna soruyor: \"Pamuk'u gördünüz mü?\"","تسأل جارتها: «هل رأيتِ بامُق؟»"],
+["Komşu \"Hayır, görmedim\" diyor.","تقول الجارة: «لا، لم أرها»."],
+["Akşam Zeynep kapıda bir ses duyuyor.","في المساء تسمع زينب صوتاً عند الباب."],
+["Kapıyı açıyor. Pamuk orada!","تفتح الباب. بامُق هناك!"],
+["Zeynep çok mutlu.","زينب سعيدة جداً."]],
+Q:[["ما لون القطة؟",["أبيض","أسود","رمادي"]],["من سألت زينب؟",["جارتها","أمها","الشرطي"]],["أين وجدت القطة؟",["عند الباب","في الحديقة","في المدرسة"]]]},
+
+{id:"yagmur",em:"☔",lvl:"A1",g:"f",t:"يوم ماطر",tt:"Yağmurlu bir gün",S:[
+["Bugün hava soğuk ve yağmurlu.","اليوم الطقس بارد وماطر."],
+["Mehmet işe gitmek istiyor.","محمد يريد الذهاب إلى العمل."],
+["Ama şemsiyesi yok.","لكن ليس عنده مظلة."],
+["Markete gidiyor ve bir şemsiye alıyor.","يذهب إلى السوبرماركت ويشتري مظلة."],
+["Otobüs durağında çok insan var.","في موقف الحافلة ناس كثيرون."],
+["Otobüs geç geliyor.","الحافلة تأتي متأخرة."],
+["Mehmet işe on dakika geç kalıyor.","يتأخر محمد عن العمل عشر دقائق."],
+["Müdürü \"Sorun değil, hava çok kötü\" diyor.","يقول مديره: «لا مشكلة، الطقس سيئ جداً»."],
+["Mehmet sıcak bir çay içiyor ve çalışmaya başlıyor.","يشرب محمد شاياً ساخناً ويبدأ العمل."]],
+Q:[["كيف الطقس اليوم؟",["بارد وماطر","حار ومشمس","معتدل"]],["ماذا اشترى محمد؟",["مظلة","معطفاً","تذكرة"]],["كم تأخر عن العمل؟",["عشر دقائق","ساعة","خمس دقائق"]]]},
+
+{id:"omer",em:"🤝",lvl:"A1",g:"m",t:"صديق جديد",tt:"Yeni bir arkadaş",S:[
+["Ömer Yemenli bir öğrenci.","عمر طالب يمني."],
+["İki aydır İstanbul'da yaşıyor.","يعيش في إسطنبول منذ شهرين."],
+["Her gün Türkçe kursuna gidiyor.","يذهب كل يوم إلى دورة اللغة التركية."],
+["Kurstan sonra bir kafede ders çalışıyor.","بعد الدورة يذاكر في مقهى."],
+["Bir gün kafede bir genç ona soruyor: \"Arap mısın?\"","ذات يوم يسأله شاب في المقهى: «هل أنت عربي؟»"],
+["Ömer \"Evet, Yemenliyim\" diyor.","يقول عمر: «نعم، أنا يمني»."],
+["Gencin adı Can. Can Arapça öğrenmek istiyor.","اسم الشاب جان. جان يريد أن يتعلّم العربية."],
+["Ömer de Türkçe öğrenmek istiyor.","وعمر يريد أن يتعلّم التركية."],
+["Her hafta buluşuyorlar.","يلتقيان كل أسبوع."],
+["Bir saat Türkçe, bir saat Arapça konuşuyorlar.","يتكلّمان ساعة بالتركية وساعة بالعربية."],
+["Artık iyi arkadaşlar.","صارا الآن صديقين جيدين."]],
+Q:[["من أين عمر؟",["من اليمن","من سوريا","من مصر"]],["ماذا يريد جان أن يتعلّم؟",["العربية","الإنجليزية","الفرنسية"]],["متى يلتقيان؟",["كل أسبوع","كل يوم","كل شهر"]]]},
+
+{id:"vapur",em:"⛴️",lvl:"A2",g:"f",t:"رحلة بالعبّارة",tt:"Vapur yolculuğu",S:[
+["Cumartesi günü Elif, Kadıköy'den Eminönü'ne vapurla gidiyor.","يوم السبت تذهب إليف من قاضي كوي إلى أمين أونو بالعبّارة."],
+["Vapurda çay içiyor ve simit yiyor.","تشرب الشاي على العبّارة وتأكل السميت."],
+["Martılar vapurun arkasından uçuyor.","طيور النورس تطير خلف العبّارة."],
+["Bir çocuk martılara simit atıyor.","طفل يرمي قطع السميت للنوارس."],
+["Deniz mavi, hava güneşli.","البحر أزرق والطقس مشمس."],
+["Elif uzakta Topkapı Sarayı'nı ve camileri görüyor.","ترى إليف من بعيد قصر طوب قابي والجوامع."],
+["Telefonuyla birkaç fotoğraf çekiyor.","تلتقط بعض الصور بهاتفها."],
+["Yolculuk yaklaşık yirmi dakika sürüyor.","الرحلة تستغرق نحو عشرين دقيقة."],
+["Eminönü'nde vapurdan iniyor ve Mısır Çarşısı'na yürüyor.","تنزل من العبّارة في أمين أونو وتمشي إلى السوق المصري."],
+["Orada baharat ve lokum alıyor.","هناك تشتري بهارات وراحة الحلقوم."]],
+Q:[["ماذا أكلت إليف على العبّارة؟",["سميت","كباباً","بقلاوة"]],["كم استغرقت الرحلة تقريباً؟",["عشرين دقيقة","ساعة","خمس دقائق"]],["ماذا اشترت من السوق؟",["بهارات وراحة الحلقوم","ملابس","كتباً"]]]},
+
+{id:"iftar",em:"🌙",lvl:"A2",g:"m",t:"إفطار في رمضان",tt:"Ramazanda iftar",S:[
+["Ramazan ayı geldi.","جاء شهر رمضان."],
+["Yusuf'un ailesi her akşam birlikte iftar yapıyor.","عائلة يوسف تفطر معاً كل مساء."],
+["Bugün komşular da gelecek.","اليوم سيأتي الجيران أيضاً."],
+["Annesi mercimek çorbası ve pilav hazırlıyor.","أمه تحضّر شوربة العدس والأرز."],
+["Yusuf fırından pide alıyor.","يوسف يشتري خبز البيدا من الفرن."],
+["Fırının önünde uzun bir kuyruk var.","أمام الفرن طابور طويل."],
+["Ezan okununca herkes önce hurma yiyor ve su içiyor.","عند الأذان يأكل الجميع التمر أولاً ويشربون الماء."],
+["Sonra çorba içiyorlar.","ثم يشربون الشوربة."],
+["Yemekten sonra çay ve güllaç var.","بعد الأكل يوجد شاي وحلوى الكُلّاج."],
+["Komşular geç saate kadar sohbet ediyor.","يتسامر الجيران حتى ساعة متأخرة."],
+["Yusuf \"Ramazanın en güzel tarafı bu\" diyor.","يقول يوسف: «هذا أجمل ما في رمضان»."]],
+Q:[["ماذا اشترى يوسف من الفرن؟",["خبز البيدا","كعكة","سميت"]],["بماذا يبدؤون الإفطار؟",["التمر والماء","الشوربة","الشاي"]],["ما الحلوى بعد الأكل؟",["الكُلّاج","البقلاوة","البوظة"]]]},
+
+{id:"gazeteci",em:"📰",lvl:"A2",g:"m",t:"يوم صحفي",tt:"Bir gazetecinin günü",S:[
+["Selim bir gazeteci.","سليم صحفي."],
+["Sabah saat yedide uyanıyor ve haberleri okuyor.","يستيقظ الساعة السابعة صباحاً ويقرأ الأخبار."],
+["Sonra metroyla ajansa gidiyor.","ثم يذهب بالمترو إلى الوكالة."],
+["Saat dokuzda editörlerle toplantı yapıyor.","في التاسعة يعقد اجتماعاً مع المحررين."],
+["Bugün önemli bir haber var: Şehirde yeni bir park açılıyor.","اليوم يوجد خبر مهم: تُفتتح حديقة جديدة في المدينة."],
+["Selim parka gidiyor ve insanlarla konuşuyor.","يذهب سليم إلى الحديقة ويتحدث مع الناس."],
+["Bir kadın \"Çocuklarım için çok güzel\" diyor.","تقول امرأة: «جميلة جداً لأطفالي»."],
+["Yaşlı bir adam \"Daha fazla ağaç olmalı\" diyor.","يقول رجل مسن: «يجب أن تكون هناك أشجار أكثر»."],
+["Selim ofise dönüyor ve haberini yazıyor.","يعود سليم إلى المكتب ويكتب خبره."],
+["Akşam haberi internet sitesinde yayımlanıyor.","في المساء يُنشر خبره على الموقع."],
+["Selim yorgun ama mutlu.","سليم متعب لكنه سعيد."]],
+Q:[["كيف يذهب سليم إلى العمل؟",["بالمترو","بالسيارة","بالعبّارة"]],["عن ماذا خبر اليوم؟",["حديقة جديدة","مباراة كرة قدم","انتخابات"]],["ماذا قال الرجل المسن؟",["يجب أن تكون هناك أشجار أكثر","الحديقة صغيرة","لا يحب الحديقة"]]]},
+
+{id:"cuzdan",em:"👛",lvl:"A2",g:"f",t:"المحفظة الضائعة",tt:"Kayıp cüzdan",S:[
+["Leyla akşam metroyla eve dönüyor.","ليلى تعود إلى البيت بالمترو مساءً."],
+["Metrodan inince çantasına bakıyor.","حين تنزل من المترو تنظر في حقيبتها."],
+["Cüzdanı yok!","محفظتها غير موجودة!"],
+["Cüzdanında kimliği, kartları ve biraz para var.","في محفظتها هويتها وبطاقاتها وبعض المال."],
+["Leyla çok korkuyor.","ليلى خائفة جداً."],
+["İstasyondaki görevliye gidiyor.","تذهب إلى الموظف في المحطة."],
+["Görevli \"Kayıp eşya bürosunu arayın\" diyor.","يقول الموظف: «اتصلي بمكتب المفقودات»."],
+["Leyla telefonla arıyor ve cüzdanını anlatıyor.","تتصل ليلى بالهاتف وتصف محفظتها."],
+["Ertesi gün büro onu arıyor: \"Cüzdanınız burada!\"","في اليوم التالي يتصل بها المكتب: «محفظتك هنا!»"],
+["Bir yolcu cüzdanı bulmuş ve getirmiş.","أحد الركاب وجد المحفظة وأحضرها."],
+["İçindeki her şey yerinde.","كل ما بداخلها في مكانه."],
+["Leyla \"İstanbul'da iyi insanlar çok\" diyor.","تقول ليلى: «في إسطنبول ناس طيبون كثيرون»."]],
+Q:[["ماذا فقدت ليلى؟",["محفظتها","هاتفها","مفتاحها"]],["بمن اتصلت؟",["بمكتب المفقودات","بالشرطة","بأمها"]],["من أحضر المحفظة؟",["أحد الركاب","موظف المحطة","صديقتها"]]]},
+
+{id:"kaplumbaga",em:"🐢",lvl:"A2",g:"m",t:"سلاحف داليان",tt:"Dalyan'ın kaplumbağaları",S:[
+["Yazın Dalyan'daki İztuzu plajına deniz kaplumbağaları geliyor.","في الصيف تأتي السلاحف البحرية إلى شاطئ إيزتوزو في داليان."],
+["Bu kaplumbağaların adı \"caretta caretta\".","اسم هذه السلاحف «كاريتا كاريتا»."],
+["Dişi kaplumbağalar gece kumun içine yumurta bırakıyor.","تضع إناث السلاحف بيضها في الرمل ليلاً."],
+["Yaklaşık iki ay sonra yavrular yumurtadan çıkıyor.","بعد نحو شهرين تخرج الصغار من البيض."],
+["Yavrular ay ışığına doğru, denize gidiyor.","تتجه الصغار نحو ضوء القمر، إلى البحر."],
+["Ama otellerin ve restoranların ışıkları onları şaşırtıyor.","لكن أضواء الفنادق والمطاعم تُضلّها."],
+["Bu yüzden plaj geceleri insanlara kapalı.","لذلك يُغلق الشاطئ أمام الناس ليلاً."],
+["Gönüllüler yuvaları koruyor ve sayıyor.","المتطوعون يحمون الأعشاش ويعدّونها."],
+["Turistler gündüz denize girebilir, ama yuvaların yanına şemsiye koymamalı.","يمكن للسياح أن يسبحوا نهاراً، لكن لا ينبغي أن يضعوا المظلات بجانب الأعشاش."],
+["Küçük bir dikkat, büyük bir hayat kurtarıyor.","انتباه صغير ينقذ حياة كبيرة."]],
+Q:[["أين تضع السلاحف بيضها؟",["في الرمل","في البحر","على الأشجار"]],["ما الذي يُضلّل الصغار؟",["أضواء الفنادق والمطاعم","الريح","الطيور"]],["متى يُغلق الشاطئ أمام الناس؟",["في الليل","في الصباح","في الشتاء"]]]}
+];
+
+Object.assign(DLG_W,{
+"benim":"لي / الخاص بي (benim adım: اسمي)","ali":"علي","yaşıyorum":"أعيش","küçük":"صغير","evim":"بيتي","üsküdar'da":"في أسكدار","denize":"إلى البحر / من البحر","yakın":"قريب","okula":"إلى المدرسة","otobüsle":"بالحافلة","gidiyorum":"أذهب","öğrencilerimi":"طلابي","seviyorum":"أحبّ","eve":"إلى البيت","geliyorum":"آتي","yapıyorum":"أفعل / أصنع (yemek yapıyorum: أطبخ)","okuyorum":"أقرأ","hayatım":"حياتي","basit":"بسيط","mutluyum":"أنا سعيد",
+"pazar":"الأحد / سوق","erken":"باكراً","mutfağa":"إلى المطبخ","gidiyor":"يذهب","masaya":"إلى الطاولة / على الطاولة","peynir":"جبن","zeytin":"زيتون","koyuyor":"يضع","fırından":"من الفرن (المخبز)","alıyor":"يأخذ / يشتري","annesi":"أمّه / أمّها","babası":"أبوه / أبوها","geliyor":"يأتي","hep":"دائماً (hep birlikte: جميعاً معاً)","kahvaltı":"فطور","yapıyorlar":"يفعلون","diyor":"يقول","gülüyor":"يضحك","kahvaltısı":"فطورُ","uzun":"طويل","sürüyor":"يستمر / يستغرق",
+"zeynep'in":"لزينب","kedisi":"قطّته / قطّتها","kedinin":"القطةِ","adı":"اسمه / اسمها","pamuk":"قطن (اسم القطة)","beyaz":"أبيض","tatlı":"لطيف / حلو","evde":"في البيت","üzgün":"حزين","bahçeye":"إلى الحديقة","bakıyor":"ينظر / يبحث","sokağa":"إلى الشارع","komşusuna":"لجارها / لجاره","soruyor":"يسأل","pamuk'u":"بامُق (مفعول به)","gördünüz":"رأيتم","mü":"هل (أداة سؤال)","komşu":"جار / جارة","görmedim":"لم أرَ","kapıda":"عند الباب","ses":"صوت","duyuyor":"يسمع","kapıyı":"البابَ","açıyor":"يفتح","orada":"هناك","mutlu":"سعيد",
+"hava":"الطقس / الهواء","soğuk":"بارد","yağmurlu":"ماطر","mehmet":"محمد","şemsiyesi":"مظلّته","markete":"إلى السوبرماركت","şemsiye":"مظلة","otobüs":"حافلة","durağında":"في موقف","insan":"إنسان / ناس","geç":"متأخر (geç kalmak: يتأخر)","kalıyor":"يبقى (geç kalıyor: يتأخر)","müdürü":"مديره","kötü":"سيئ","içiyor":"يشرب","çalışmaya":"إلى العمل (çalışmaya başlamak: يبدأ العمل)","başlıyor":"يبدأ",
+"ömer":"عمر","yemenli":"يمني","öğrenci":"طالب","aydır":"منذ ... أشهر","yaşıyor":"يعيش","türkçe":"التركية","kursuna":"إلى الدورة","kurstan":"من الدورة","kafede":"في المقهى","ders":"درس (ders çalışmak: يذاكر)","çalışıyor":"يعمل / يذاكر","genç":"شاب","ona":"له / إليه","arap":"عربي","mısın":"هل أنت","gencin":"الشابِّ","can":"جان (اسم)","arapça":"العربية","öğrenmek":"أن يتعلّم","buluşuyorlar":"يلتقون","konuşuyorlar":"يتكلّمون","artık":"الآن / صار","arkadaşlar":"أصدقاء",
+"cumartesi":"السبت","günü":"يومَ","kadıköy'den":"من قاضي كوي","eminönü'ne":"إلى أمين أونو","vapurda":"على العبّارة","yiyor":"يأكل","martılar":"طيور النورس","vapurun":"العبّارةِ","arkasından":"من خلفه","uçuyor":"يطير","çocuk":"طفل","martılara":"للنوارس","atıyor":"يرمي","deniz":"بحر","mavi":"أزرق","güneşli":"مشمس","uzakta":"في البعيد","topkapı":"طوب قابي","sarayı'nı":"قصرَ","camileri":"الجوامعَ","görüyor":"يرى","telefonuyla":"بهاتفه / بهاتفها","fotoğraf":"صورة","çekiyor":"يلتقط (صورة)","yolculuk":"رحلة","eminönü'nde":"في أمين أونو","vapurdan":"من العبّارة","iniyor":"ينزل","mısır":"مصر (Mısır Çarşısı: السوق المصري)","çarşısı'na":"إلى سوقِ","yürüyor":"يمشي","baharat":"بهارات","lokum":"راحة الحلقوم",
+"ramazan":"رمضان","ayı":"شهرُ","geldi":"جاء","yusuf'un":"ليوسف","ailesi":"عائلته","iftar":"إفطار","komşular":"الجيران","pilav":"أرز مطبوخ","hazırlıyor":"يحضّر","yusuf":"يوسف","pide":"خبز البيدا","fırının":"الفرنِ","kuyruk":"طابور","ezan":"أذان","okununca":"حين يُرفع (الأذان)","herkes":"الجميع","hurma":"تمر","çorba":"شوربة","içiyorlar":"يشربون","güllaç":"الكُلّاج (حلوى رمضانية)","saate":"إلى ساعة","sohbet":"حديث / سمر","ediyor":"يفعل (sohbet ediyor: يتسامر)","ramazanın":"رمضانَ (للملكية)","en":"الأكثر (en güzel: الأجمل)","tarafı":"جانبه",
+"selim":"سليم","gazeteci":"صحفي","yedide":"في السابعة","uyanıyor":"يستيقظ","haberleri":"الأخبارَ","okuyor":"يقرأ","metroyla":"بالمترو","ajansa":"إلى الوكالة","dokuzda":"في التاسعة","editörlerle":"مع المحررين","önemli":"مهم","şehirde":"في المدينة","park":"حديقة عامة","açılıyor":"يُفتتح","parka":"إلى الحديقة","insanlarla":"مع الناس","konuşuyor":"يتكلّم","kadın":"امرأة","çocuklarım":"أطفالي","yaşlı":"مسنّ","adam":"رجل","olmalı":"يجب أن يكون","ofise":"إلى المكتب","dönüyor":"يعود","haberini":"خبرَه","yazıyor":"يكتب","haberi":"خبرُه","sitesinde":"في موقع","yayımlanıyor":"يُنشر","yorgun":"متعب",
+"leyla":"ليلى","metrodan":"من المترو","inince":"حين ينزل","çantasına":"في حقيبتها","cüzdanı":"محفظتها","cüzdanında":"في محفظتها","kimliği":"هويتها","kartları":"بطاقاتها","para":"مال / نقود","korkuyor":"يخاف","istasyondaki":"الذي في المحطة","görevliye":"إلى الموظف","görevli":"موظف","kayıp":"ضائع / مفقود","eşya":"أغراض","bürosunu":"مكتبَ","arayın":"اتصل (للاحترام)","telefonla":"بالهاتف","arıyor":"يتصل / يبحث","cüzdanını":"محفظتَها","anlatıyor":"يصف / يحكي","büro":"مكتب","onu":"إياه / إياها","cüzdanınız":"محفظتك","yolcu":"راكب","bulmuş":"وجدَ (كما قيل)","getirmiş":"أحضرَ (كما قيل)","içindeki":"الذي في داخله","yerinde":"في مكانه","insanlar":"الناس",
+"dalyan'daki":"الذي في داليان","iztuzu":"إيزتوزو (شاطئ)","plajına":"إلى شاطئ","kaplumbağaları":"سلاحفُ","kaplumbağaların":"السلاحفِ","caretta":"كاريتا (اسم علمي)","dişi":"أنثى","kaplumbağalar":"السلاحف","gece":"ليلاً / ليل","kumun":"الرملِ","bırakıyor":"يترك / يضع","yavrular":"الصغار","yumurtadan":"من البيض","çıkıyor":"يخرج","ışığına":"إلى ضوء","doğru":"نحو / صحيح","otellerin":"الفنادقِ","restoranların":"المطاعمِ","ışıkları":"أضواء","onları":"إياهم","şaşırtıyor":"يُربك / يُضلّ","yüzden":"لذلك (bu yüzden)","plaj":"شاطئ","insanlara":"للناس","kapalı":"مغلق","gönüllüler":"المتطوعون","yuvaları":"الأعشاشَ","koruyor":"يحمي","sayıyor":"يعدّ","turistler":"السياح","gündüz":"نهاراً","girebilir":"يستطيع أن يدخل (denize girmek: يسبح)","yuvaların":"الأعشاشِ","yanına":"إلى جانب","koymamalı":"يجب ألّا يضع","dikkat":"انتباه","büyük":"كبير","hayat":"حياة","kurtarıyor":"ينقذ","yazın":"في الصيف / اكتب"
+});
+
+/* ================= stories (قصص) ================= */
+// graded readers for A1–A2: read while listening, tap any word for its meaning, then three questions
+const ST={id:null,tr:false,show:{},slow:false,ans:{}};
+const stSt=()=>S.st||(S.st={});
+const dlgSwitch=k=>`<div class="tabs-s"><button aria-pressed="${k==="d"}" data-go="dialogs">حوارات (${DLGS.length})</button><button aria-pressed="${k==="s"}" data-go="stories">قصص (${STORIES.length})</button></div>`;
+function vStories(el){
+  const st=stSt(), done=STORIES.filter(s=>st[s.id]&&st[s.id].q!=null).length, read=STORIES.filter(s=>st[s.id]&&st[s.id].r).length;
+  el.innerHTML=`${dlgSwitch("s")}
+  <div><h1 class="sec-title">قصص قصيرة</h1><p class="muted" style="margin:4px 0 0">${STORIES.length} قصص سهلة للمستويين الأولين. اقرأ وأنت تسمع، واضغط أي كلمة لترى معناها، ثم أجب عن ثلاثة أسئلة لتتأكد أنك فهمت.</p></div>
+  <section class="card" style="display:grid;gap:8px">
+    <div class="row" style="justify-content:space-between"><span style="font-weight:600">أنهيت ${done} من ${STORIES.length}</span><span class="muted" style="font-size:12.5px">استمعت إلى ${read}</span></div>
+    <div class="progress"><i style="width:${done/STORIES.length*100}%"></i></div>
+  </section>
+  <div class="dl-list">${STORIES.map((s,i)=>{const o=st[s.id]||{};return `<button class="dl-item ${o.q!=null?"done":""}" data-go="story" data-arg="${s.id}">
+    <span class="em" aria-hidden="true">${s.em}</span>
+    <div style="min-width:0"><b>${i+1}. ${esc(s.t)}</b><small class="tr" style="font-size:13.5px">${esc(s.tt)}</small><small>${s.S.length} جمل · يرويها صوت ${s.g==="m"?"رجل":"امرأة"}</small></div>
+    <span class="st"><span class="pill c">${s.lvl}</span>${o.q!=null?`<span class="pill">${o.q}/3</span>`:o.r?`<span class="pill g">استمعت</span>`:""}</span>
+  </button>`;}).join("")}</div>`;
+}
+function vStory(el){
+  const s=STORIES.find(x=>x.id===cur.arg); if(!s){cur.view="stories"; return vStories(el);}
+  if(ST.id!==s.id){ST.id=s.id; ST.show={}; ST.ans={};}
+  const idx=STORIES.indexOf(s), nx=STORIES[idx+1], pv=STORIES[idx-1];
+  if(!s._q) s._q=s.Q.map(([q,o])=>({q,ans:o[0],opts:shuffle(o)}));
+  const nAns=Object.keys(ST.ans).length, nOk=s._q.filter((q,i)=>ST.ans[i]===q.ans).length;
+  el.innerHTML=`
+  <div class="row" style="justify-content:space-between"><button class="back" data-go="stories">${IC.arrow} كل القصص</button><span class="muted" style="font-size:13px">${idx+1} / ${STORIES.length}</span></div>
+  <section class="card" style="display:grid;gap:10px">
+    <div class="dl-head"><span class="em" aria-hidden="true">${s.em}</span><div style="min-width:0"><h1 class="sec-title" style="font-size:22px">${esc(s.t)}</h1><div class="tr muted">${esc(s.tt)}</div></div><span class="pill c" style="margin-inline-start:auto">${s.lvl}</span></div>
+    <div class="row" style="justify-content:space-between">
+      <div class="row" style="gap:8px"><button class="btn pri" id="stAll">${DL.run?IC.stop+" إيقاف":IC.spk+" اقرأ لي القصة"}</button><button class="btn sm" id="stSlow" aria-pressed="${ST.slow}" style="${ST.slow?"background:var(--soft-turq);border-color:var(--turq)":""}">🐢 ${ST.slow?"بطيء":"عادي"}</button></div>
+      <label class="row" style="gap:6px;font-size:13.5px"><input type="checkbox" id="stTr" ${ST.tr?"checked":""}> الترجمة</label>
+    </div>
+    <p class="muted" style="margin:0;font-size:13px">اقرأ مع الصوت. اضغط أي كلمة لمعناها، وزر الصوت لتعيد جملة.</p>
+  </section>
+  <section class="card st-text">${s.S.map((l,i)=>`<div class="st-line" data-li="${i}"><button class="speak" data-sl="${i}" aria-label="استمع">${IC.spk}</button><div style="min-width:0;flex:1;display:grid;gap:2px"><div class="tl">${dlgWords(l[0])}</div>${ST.tr||ST.show[i]?`<div class="al">${esc(l[1])}</div>`:`<button class="rv" data-rv="${i}">الترجمة</button>`}</div></div>`).join("")}</section>
+  <section class="card" style="display:grid;gap:4px">
+    <div class="eyebrow">هل فهمت القصة؟</div>
+    ${s._q.map((q,qi)=>{const a=ST.ans[qi];return `<div class="q"><div class="qt">${qi+1}. ${esc(q.q)}</div><div class="opts">${q.opts.map(o=>`<button class="opt ${a!=null?(o===q.ans?"ok":a===o?"no":""):""}" data-qa="${qi}" data-o="${esc(o)}" ${a!=null?"disabled":""}>${esc(o)}</button>`).join("")}</div></div>`;}).join("")}
+    ${nAns===s._q.length?`<div class="feedback ${nOk>=2?"ok":"no"}" style="margin-top:10px">${nOk}/3 · ${nOk===3?"ممتاز! فهمت القصة كاملة.":nOk===2?"جيد جداً. اقرأ الجملة التي تخص السؤال الخاطئ مرة أخرى.":"استمع إلى القصة مرة أخرى مع الترجمة، ثم أعد الأسئلة."}</div><button class="btn sm ghost" id="stRe" style="justify-self:start;margin-top:8px">أعد الأسئلة</button>`:""}
+  </section>
+  <div class="row" style="justify-content:space-between">
+    ${pv?`<button class="btn ghost" data-go="story" data-arg="${pv.id}">القصة السابقة</button>`:"<span></span>"}
+    ${nx?`<button class="btn pri" data-go="story" data-arg="${nx.id}">القصة التالية</button>`:`<button class="btn" data-go="stories">كل القصص</button>`}
+  </div>`;
+  const rate=()=>ST.slow?0.8:1;
+  const mark=i=>{el.querySelectorAll(".st-line").forEach(b=>b.classList.toggle("on",+b.dataset.li===i)); const b=el.querySelector(`.st-line[data-li="${i}"]`); if(b&&i>=0&&b.scrollIntoView) b.scrollIntoView({block:"nearest",behavior:"smooth"});};
+  const btn=$("#stAll",el);
+  btn.onclick=async()=>{
+    if(DL.run){dlgStop(); btn.innerHTML=IC.spk+" اقرأ لي القصة"; mark(-1); return;}
+    const run=DL.run={}; btn.innerHTML=IC.stop+" إيقاف";
+    for(let i=0;i<s.S.length;i++){ if(DL.run!==run) return; mark(i); await dlgSpeak(s.S[i][0],s.g,rate()); if(DL.run!==run) return; await sleep(ST.slow?650:450); }
+    if(DL.run!==run) return; DL.run=null; mark(-1); btn.innerHTML=IC.spk+" اقرأ لي القصة";
+    const o=stSt()[s.id]||(stSt()[s.id]={}); if(!o.r){o.r=1; addXP(5); toast("+5 نقاط · استمعت إلى القصة كاملة");} else save();
+  };
+  $("#stSlow",el).onclick=()=>{ST.slow=!ST.slow; const b=$("#stSlow",el); b.innerHTML="🐢 "+(ST.slow?"بطيء":"عادي"); b.style.cssText=ST.slow?"background:var(--soft-turq);border-color:var(--turq)":""; b.setAttribute("aria-pressed",ST.slow);};
+  $("#stTr",el).onchange=e=>{ST.tr=e.target.checked; const y=window.scrollY; dlgStop(); render(); window.scrollTo(0,y);};
+  const re=$("#stRe",el); if(re) re.onclick=()=>{ST.ans={}; s._q=null; const y=window.scrollY; render(); window.scrollTo(0,y);};
+  el.addEventListener("click",e=>{
+    const sl=e.target.closest("[data-sl]"); if(sl){e.stopPropagation(); DL.run=null; btn.innerHTML=IC.spk+" اقرأ لي القصة"; const i=+sl.dataset.sl; mark(i); dlgSpeak(s.S[i][0],s.g,rate()).finally(()=>{if(!DL.run) mark(-1);}); return;}
+    const r=e.target.closest("[data-rv]"); if(r){ST.show[+r.dataset.rv]=1; r.outerHTML=`<div class="al">${esc(s.S[+r.dataset.rv][1])}</div>`; return;}
+    const qa=e.target.closest("[data-qa]"); if(qa){const qi=+qa.dataset.qa; if(ST.ans[qi]!=null) return; ST.ans[qi]=qa.dataset.o; const ok=qa.dataset.o===s._q[qi].ans; if(ok) addXP(3);
+      if(Object.keys(ST.ans).length===s._q.length){const n=s._q.filter((q,i)=>ST.ans[i]===q.ans).length, o=stSt()[s.id]||(stSt()[s.id]={}); const first=o.q==null; o.q=Math.max(o.q??0,n); if(first) addXP(10); else save(); if(first) toast("+10 نقاط · أنهيت القصة");}
+      const y=window.scrollY; render(); window.scrollTo(0,y); return;}
+    const w=e.target.closest(".wd"); if(w){dlgWordPop(el,w); return;}
+  });
 }
 
 /* ================= search ================= */

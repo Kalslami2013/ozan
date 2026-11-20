@@ -3191,6 +3191,7 @@ async function dlgClip(key){
 // g: "m" | "f" for a dialogue line, "" for a single word
 async function dlgSpeak(text,g,rate){
   if(!text) return; unlockAudio(); stopAudio(); const tok=AUD.token; AUD.rate=rate||1;
+  try{ const mk=(g?g+"|":"")+normKey(text); if(typeof MY!=="undefined"&&MY.aud[mk]) return await playBuf(b64ab(MY.aud[mk]),tok); }catch(e){}
   try{ const c=await dlgClip((g?g+"|":"")+normKey(text)); if(tok!==AUD.token) return; if(c) return await playBuf(c,tok); }catch(e){}
   try{ const c=await clipFor(text); if(tok!==AUD.token) return; if(c) return await playBuf(c,tok); }catch(e){}
   if(tok!==AUD.token) return;
@@ -3566,7 +3567,7 @@ Object.assign(DLG_W,{
 
 /* ================= stories (قصص) ================= */
 // graded readers for A1–A2: read while listening, tap any word for its meaning, then three questions
-const ST={id:null,tr:false,show:{},slow:false,ans:{}};
+const ST={id:null,tr:false,show:{},slow:false,ans:{},qhide:false,qshow:{}};
 const stSt=()=>S.st||(S.st={});
 const dlgSwitch=k=>`<div class="tabs-s"><button aria-pressed="${k==="d"}" data-go="dialogs">حوارات (${DLGS.length})</button><button aria-pressed="${k==="s"}" data-go="stories">قصص (${STORIES.length})</button></div>`;
 function vStories(el){
@@ -3577,20 +3578,24 @@ function vStories(el){
     <div class="row" style="justify-content:space-between"><span style="font-weight:600">أنهيت ${done} من ${STORIES.length}</span><span class="muted" style="font-size:12.5px">استمعت إلى ${read}</span></div>
     <div class="progress"><i style="width:${done/STORIES.length*100}%"></i></div>
   </section>
+  ${myCard()}
   <div class="dl-list">${STORIES.map((s,i)=>{const o=st[s.id]||{};return `<button class="dl-item ${o.q!=null?"done":""}" data-go="story" data-arg="${s.id}">
     <span class="em" aria-hidden="true">${s.em}</span>
     <div style="min-width:0"><b>${i+1}. ${esc(s.t)}</b><small class="tr" style="font-size:13.5px">${esc(s.tt)}</small><small>${s.S.length} جمل · يرويها صوت ${s.g==="m"?"رجل":"امرأة"}</small></div>
     <span class="st"><span class="pill c">${s.lvl}</span>${o.q!=null?`<span class="pill">${o.q}/3</span>`:o.r?`<span class="pill g">استمعت</span>`:""}</span>
   </button>`;}).join("")}</div>`;
+  myBind(el);
 }
 function vStory(el){
-  const s=STORIES.find(x=>x.id===cur.arg); if(!s){cur.view="stories"; return vStories(el);}
-  if(ST.id!==s.id){ST.id=s.id; ST.show={}; ST.ans={};}
+  const me=cur.arg==="me";
+  if(me&&!MY.loaded){el.innerHTML=`<p class="muted">جارٍ فتح قصتك…</p>`; return;}
+  const s=me?MY.s:STORIES.find(x=>x.id===cur.arg); if(!s){cur.view="stories"; return vStories(el);}
+  if(ST.id!==s.id){ST.id=s.id; ST.show={}; ST.ans={}; ST.qshow={};}
   const idx=STORIES.indexOf(s), nx=STORIES[idx+1], pv=STORIES[idx-1];
-  if(!s._q) s._q=s.Q.map(([q,o])=>({q,ans:o[0],opts:shuffle(o)}));
+  if(!s._q) s._q=(s.Q||[]).map(([q,o])=>({q,ans:o[0],opts:shuffle(o)}));
   const nAns=Object.keys(ST.ans).length, nOk=s._q.filter((q,i)=>ST.ans[i]===q.ans).length;
   el.innerHTML=`
-  <div class="row" style="justify-content:space-between"><button class="back" data-go="stories">${IC.arrow} كل القصص</button><span class="muted" style="font-size:13px">${idx+1} / ${STORIES.length}</span></div>
+  <div class="row" style="justify-content:space-between"><button class="back" data-go="stories">${IC.arrow} كل القصص</button><span class="muted" style="font-size:13px">${me?"محفوظة في هذا الجهاز فقط":(idx+1)+" / "+STORIES.length}</span></div>
   <section class="card" style="display:grid;gap:10px">
     <div class="dl-head"><span class="em" aria-hidden="true">${s.em}</span><div style="min-width:0"><h1 class="sec-title" style="font-size:22px">${esc(s.t)}</h1><div class="tr muted">${esc(s.tt)}</div></div><span class="pill c" style="margin-inline-start:auto">${s.lvl}</span></div>
     <div class="row" style="justify-content:space-between">
@@ -3600,11 +3605,12 @@ function vStory(el){
     <p class="muted" style="margin:0;font-size:13px">اقرأ مع الصوت. اضغط أي كلمة لمعناها، وزر الصوت لتعيد جملة.</p>
   </section>
   <section class="card st-text">${s.S.map((l,i)=>`<div class="st-line" data-li="${i}"><button class="speak" data-sl="${i}" aria-label="استمع">${IC.spk}</button><div style="min-width:0;flex:1;display:grid;gap:2px"><div class="tl">${dlgWords(l[0])}</div>${ST.tr||ST.show[i]?`<div class="al">${esc(l[1])}</div>`:`<button class="rv" data-rv="${i}">الترجمة</button>`}</div></div>`).join("")}</section>
-  <section class="card" style="display:grid;gap:4px">
+  ${me?myQA(s):""}
+  ${s._q.length?`<section class="card" style="display:grid;gap:4px">
     <div class="eyebrow">هل فهمت القصة؟</div>
     ${s._q.map((q,qi)=>{const a=ST.ans[qi];return `<div class="q"><div class="qt">${qi+1}. ${esc(q.q)}</div><div class="opts">${q.opts.map(o=>`<button class="opt ${a!=null?(o===q.ans?"ok":a===o?"no":""):""}" data-qa="${qi}" data-o="${esc(o)}" ${a!=null?"disabled":""}>${esc(o)}</button>`).join("")}</div></div>`;}).join("")}
     ${nAns===s._q.length?`<div class="feedback ${nOk>=2?"ok":"no"}" style="margin-top:10px">${nOk}/3 · ${nOk===3?"ممتاز! فهمت القصة كاملة.":nOk===2?"جيد جداً. اقرأ الجملة التي تخص السؤال الخاطئ مرة أخرى.":"استمع إلى القصة مرة أخرى مع الترجمة، ثم أعد الأسئلة."}</div><button class="btn sm ghost" id="stRe" style="justify-self:start;margin-top:8px">أعد الأسئلة</button>`:""}
-  </section>
+  </section>`:""}
   <div class="row" style="justify-content:space-between">
     ${pv?`<button class="btn ghost" data-go="story" data-arg="${pv.id}">القصة السابقة</button>`:"<span></span>"}
     ${nx?`<button class="btn pri" data-go="story" data-arg="${nx.id}">القصة التالية</button>`:`<button class="btn" data-go="stories">كل القصص</button>`}
@@ -3622,7 +3628,25 @@ function vStory(el){
   $("#stSlow",el).onclick=()=>{ST.slow=!ST.slow; const b=$("#stSlow",el); b.innerHTML="🐢 "+(ST.slow?"بطيء":"عادي"); b.style.cssText=ST.slow?"background:var(--soft-turq);border-color:var(--turq)":""; b.setAttribute("aria-pressed",ST.slow);};
   $("#stTr",el).onchange=e=>{ST.tr=e.target.checked; const y=window.scrollY; dlgStop(); render(); window.scrollTo(0,y);};
   const re=$("#stRe",el); if(re) re.onclick=()=>{ST.ans={}; s._q=null; const y=window.scrollY; render(); window.scrollTo(0,y);};
+  if(me){
+    const qh=$("#qaHide",el); if(qh) qh.onchange=e=>{ST.qhide=e.target.checked; ST.qshow={}; const y=window.scrollY; dlgStop(); render(); window.scrollTo(0,y);};
+    const del=$("#myDel",el); if(del) del.onclick=async()=>{ if(!MY.arm){MY.arm=true; del.textContent="اضغط مرة أخرى للحذف"; setTimeout(()=>{MY.arm=false; if(del.isConnected) del.textContent="احذف قصتي من هذا الجهاز";},4000); return;} MY.arm=false; try{await mySet(null);}catch(e){} myUse(null); toast("حُذفت قصتك من هذا الجهاز"); go("stories"); };
+    const qr=$("#qaRun",el); if(qr) qr.onclick=async()=>{
+      if(DL.run){dlgStop(); DL.qa=false; qr.innerHTML=IC.mic+" ابدأ التدريب"; el.querySelectorAll(".qa-item.on").forEach(x=>x.classList.remove("on")); return;}
+      const run=DL.run={}; DL.qa=true; qr.innerHTML=IC.stop+" إيقاف";
+      for(let i=0;i<s.QA.length;i++){
+        if(DL.run!==run) return; const it=el.querySelector(`.qa-item[data-qi="${i}"]`); el.querySelectorAll(".qa-item").forEach(x=>x.classList.toggle("an-line",x===it)); el.querySelectorAll(".qa-item").forEach(x=>x.classList.toggle("on",x===it)); if(it&&it.scrollIntoView) it.scrollIntoView({block:"center",behavior:"smooth"});
+        const ans=it&&it.querySelector(".vz-ans"); if(ans&&ST.qhide) ans.classList.add("hid");
+        await dlgSpeak(s.QA[i][0],"f"); if(DL.run!==run) return; await sleep(7000); if(DL.run!==run) return;
+        if(ans) ans.classList.remove("hid"); await dlgSpeak(s.QA[i][2],"m"); if(DL.run!==run) return; await sleep(900);
+      }
+      if(DL.run!==run) return; DL.run=null; DL.qa=false; qr.innerHTML=IC.mic+" ابدأ التدريب"; el.querySelectorAll(".qa-item.on").forEach(x=>x.classList.remove("on")); addXP(10); toast("+10 نقاط · أنهيت تدريب المقابلة");
+    };
+  }
   el.addEventListener("click",e=>{
+    const qq=e.target.closest("[data-qq]"); if(qq){e.stopPropagation(); DL.run=null; dlgSpeak(s.QA[+qq.dataset.qq][0],"f"); return;}
+    const qa2=e.target.closest("[data-qaa]"); if(qa2){e.stopPropagation(); DL.run=null; dlgSpeak(s.QA[+qa2.dataset.qaa][2],"m"); return;}
+    const qs=e.target.closest("[data-qshow]"); if(qs){const i=+qs.dataset.qshow; ST.qshow[i]=1; const a=el.querySelector(`[data-qans="${i}"]`); if(a) a.classList.remove("hid"); qs.remove(); return;}
     const sl=e.target.closest("[data-sl]"); if(sl){e.stopPropagation(); DL.run=null; btn.innerHTML=IC.spk+" اقرأ لي القصة"; const i=+sl.dataset.sl; mark(i); dlgSpeak(s.S[i][0],s.g,rate()).finally(()=>{if(!DL.run) mark(-1);}); return;}
     const r=e.target.closest("[data-rv]"); if(r){ST.show[+r.dataset.rv]=1; r.outerHTML=`<div class="al">${esc(s.S[+r.dataset.rv][1])}</div>`; return;}
     const qa=e.target.closest("[data-qa]"); if(qa){const qi=+qa.dataset.qa; if(ST.ans[qi]!=null) return; ST.ans[qi]=qa.dataset.o; const ok=qa.dataset.o===s._q[qi].ans; if(ok) addXP(3);
@@ -3630,6 +3654,47 @@ function vStory(el){
       const y=window.scrollY; render(); window.scrollTo(0,y); return;}
     const w=e.target.closest(".wd"); if(w){dlgWordPop(el,w); return;}
   });
+}
+
+/* ---- my own story: a private file the learner opens once; kept only in this device's IndexedDB, never in the app's code ---- */
+const MY={s:null,aud:{},loaded:false,arm:false};
+function myDB(){return new Promise((res,rej)=>{try{const r=indexedDB.open("ozan-my",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}catch(e){rej(e);}});}
+async function myGet(){try{const db=await myDB();return await new Promise(res=>{const q=db.transaction("kv").objectStore("kv").get("story");q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null);});}catch(e){return null;}}
+async function mySet(v){const db=await myDB();return new Promise((res,rej)=>{const t=db.transaction("kv","readwrite");if(v==null)t.objectStore("kv").delete("story");else t.objectStore("kv").put(v,"story");t.oncomplete=()=>res();t.onerror=()=>rej(t.error);});}
+function myUse(j){MY.s=j||null;MY.aud=j&&j.A||{};if(j&&j.W)Object.assign(DLG_W,j.W);if(j)j._q=null;}
+function b64ab(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer;}
+myGet().then(j=>{myUse(j);MY.loaded=true;if(["stories","story"].includes(cur.view))render();});
+function myCard(){
+  if(!MY.loaded) return "";
+  if(MY.s) return `<button class="dl-item done" data-go="story" data-arg="me" style="border-color:var(--gold);background:color-mix(in srgb,var(--gold) 8%,var(--card))">
+    <span class="em" aria-hidden="true" style="background:var(--soft-gold)">⭐</span>
+    <div style="min-width:0"><b>قصتي الخاصة</b><small class="tr" style="font-size:13.5px">${esc(MY.s.tt||"Benim hikâyem")}</small><small>${MY.s.S.length} جملة · ${(MY.s.QA||[]).length} سؤالاً من مقابلة الجنسية · محفوظة في هذا الجهاز فقط</small></div>
+  </button>`;
+  return `<section class="card" style="display:grid;gap:8px;border-style:dashed">
+    <div class="eyebrow">قصتك الخاصة</div>
+    <p style="margin:0;font-size:14px">إن كان عندك ملف قصتك (qissati.json) فافتحه هنا مرة واحدة. يُحفظ في هذا الجهاز فقط، ولا يراه أحد غيرك.</p>
+    <label class="btn sm pri" style="justify-self:start;cursor:pointer">افتح ملف قصتي<input type="file" id="myFile" hidden></label>
+  </section>`;
+}
+function myBind(el){
+  const inp=$("#myFile",el); if(!inp) return;
+  inp.onchange=async()=>{const f=inp.files&&inp.files[0]; if(!f) return;
+    try{const j=JSON.parse(await f.text()); if(j.app!=="ozan-mystory"||!Array.isArray(j.S)) throw 0; await mySet(j); myUse(j); toast("حُفظت قصتك في هذا الجهاز"); go("story","me");}
+    catch(e){toast("هذا ليس ملف قصة صالحاً، أو لم يُحفظ. حاول مرة أخرى.",3500);}};
+}
+function myQA(s){
+  if(!s.QA||!s.QA.length) return "";
+  return `<section class="card" style="display:grid;gap:10px">
+    <div class="eyebrow">تدرّب على أسئلة مقابلة الجنسية</div>
+    <p class="muted" style="margin:0;font-size:13.5px">اضغط «ابدأ التدريب»: تسمع سؤال اللجنة، ثم لديك 7 ثوانٍ لتجيب بصوت عالٍ، ثم تسمع الجواب الصحيح.</p>
+    <div class="row" style="justify-content:space-between"><button class="btn pri" id="qaRun">${DL.run&&DL.qa?IC.stop+" إيقاف":IC.mic+" ابدأ التدريب"}</button><label class="row" style="gap:6px;font-size:13.5px"><input type="checkbox" id="qaHide" ${ST.qhide?"checked":""}> أخفِ الأجوبة</label></div>
+    ${s.QA.map(([q,qa,a,aa,tip],i)=>`<div class="vz-q qa-item" data-qi="${i}" style="border-top:1px solid var(--line);padding-top:10px">
+      <div class="vz-row"><button class="speak" data-qq="${i}" aria-label="استمع للسؤال">${IC.spk}</button><div style="min-width:0;flex:1"><div class="t tr" dir="ltr">${esc(q)}</div><div class="a">${esc(qa)}</div></div></div>
+      <div class="vz-ans ${ST.qhide&&!ST.qshow[i]?"hid":""}" data-qans="${i}"><div class="vz-row"><button class="speak" data-qaa="${i}" aria-label="استمع للجواب">${IC.spk}</button><div style="min-width:0;flex:1"><div class="t tr vz-ta" dir="ltr">${esc(a)}</div><div class="a">${esc(aa)}</div></div></div>${tip?`<div class="vz-tip">${esc(tip)}</div>`:""}</div>
+      ${ST.qhide&&!ST.qshow[i]?`<button class="btn sm ghost vz-show" data-qshow="${i}">أظهر الجواب</button>`:""}
+    </div>`).join("")}
+  </section>
+  <button class="btn sm ghost" id="myDel" style="justify-self:start;color:var(--bad)">${MY.arm?"اضغط مرة أخرى للحذف":"احذف قصتي من هذا الجهاز"}</button>`;
 }
 
 /* ================= search ================= */

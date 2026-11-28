@@ -357,6 +357,10 @@ td.tr{text-align:left;font-weight:600}
 .dl-mic.rec{background:var(--bole);animation:dlpulse 1.1s infinite}
 @keyframes dlpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 .dl-score{font-family:var(--f-tr);font-size:30px;font-weight:700;text-align:center}
+.gr-text .st-line .tl{font-size:19px}
+.st-line .wd.nw,.gr-key.nw{color:var(--turq);font-weight:700;border-bottom:2px solid var(--turq)}
+.fl{color:var(--bole);font-weight:700}
+.gr-key{white-space:nowrap}
 .st-text{display:grid;gap:2px;padding:10px}
 .st-line{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-radius:12px;transition:background .2s}
 .st-line.on{background:var(--soft-turq)}
@@ -2222,7 +2226,7 @@ let cur={view:"home",arg:null};
 function go(view,arg){if(DL.run||DL.sr||DL.rec) dlgStop(); cur={view,arg:arg??null}; try{history.replaceState(null,"","#"+view);}catch(e){} render(); window.scrollTo({top:0});}
 function navRender(){
   $("#nav").innerHTML=TABS.map(([k,l,i])=>`<button data-go="${k}" ${cur.view===k?'aria-current="page"':""}>${IC[i]}<span>${l}</span></button>`).join("");
-  if(["dialog","stories","story"].includes(cur.view)){const b=$('#nav [data-go="dialogs"]'); if(b) b.setAttribute("aria-current","page");}
+  if(["dialog","stories","story","grows","grow"].includes(cur.view)){const b=$('#nav [data-go="dialogs"]'); if(b) b.setAttribute("aria-current","page");}
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]"); if(b){go(b.dataset.go,b.dataset.arg);}});
 $("#brand").onclick=()=>go("home"); $("#setBtn").onclick=()=>go("settings"); $("#srchBtn").onclick=()=>go("search");
@@ -2230,7 +2234,7 @@ $("#brand").onclick=()=>go("home"); $("#setBtn").onclick=()=>go("settings"); $("
 function render(){
   navRender(); hdr();
   const m=$("#main");
-  const v={home:vHome,lessons:vLessons,lesson:vLesson,unit:vUnit,vocab:vVocab,practice:vPractice,tutor:vTutor,dialogs:vDialogs,dialog:vDialog,stories:vStories,story:vStory,tools:vTools,settings:vSettings,vatan:vVatan,search:vSearch}[cur.view]||vHome;
+  const v={home:vHome,lessons:vLessons,lesson:vLesson,unit:vUnit,vocab:vVocab,practice:vPractice,tutor:vTutor,dialogs:vDialogs,dialog:vDialog,stories:vStories,story:vStory,grows:vGrows,grow:vGrow,tools:vTools,settings:vSettings,vatan:vVatan,search:vSearch}[cur.view]||vHome;
   m.innerHTML=""; const el=document.createElement("div"); el.className="view"; m.appendChild(el); v(el);
 }
 
@@ -2276,6 +2280,11 @@ function vHome(el){
   <button class="action" data-go="stories">
     <div class="ic" style="background:var(--soft-gold);color:var(--gold)">${IC.book}</div>
     <div style="min-width:0"><span>جديد · ${STORIES.length} قصص مسموعة</span><b>قصص قصيرة سهلة</b><span>اقرأ وأنت تسمع، واضغط أي كلمة لمعناها، ثم أجب عن الأسئلة</span></div>
+  </button>
+
+  <button class="action" data-go="grows">
+    <div class="ic" style="background:var(--soft-bole);color:var(--bole)">${IC.spk}</div>
+    <div style="min-width:0"><span>جديد · ${GROWS.length} قصة للقراءة والنطق</span><b>خطوة خطوة: جملة تكبر سطراً بعد سطر</b><span>تبدأ بكلمة واحدة وتُضاف كلمة في كل سطر، مع تدريب على الحروف المتشابهة</span></div>
   </button>
 
   <button class="action" data-go="vatan">
@@ -3569,7 +3578,7 @@ Object.assign(DLG_W,{
 // graded readers for A1–A2: read while listening, tap any word for its meaning, then three questions
 const ST={id:null,tr:false,show:{},slow:false,ans:{},qhide:false,qshow:{}};
 const stSt=()=>S.st||(S.st={});
-const dlgSwitch=k=>`<div class="tabs-s"><button aria-pressed="${k==="d"}" data-go="dialogs">حوارات (${DLGS.length})</button><button aria-pressed="${k==="s"}" data-go="stories">قصص (${STORIES.length})</button></div>`;
+const dlgSwitch=k=>`<div class="tabs-s"><button aria-pressed="${k==="d"}" data-go="dialogs">حوارات (${DLGS.length})</button><button aria-pressed="${k==="s"}" data-go="stories">قصص (${STORIES.length})</button><button aria-pressed="${k==="g"}" data-go="grows">خطوة خطوة (${GROWS.length})</button></div>`;
 function vStories(el){
   const st=stSt(), done=STORIES.filter(s=>st[s.id]&&st[s.id].q!=null).length, read=STORIES.filter(s=>st[s.id]&&st[s.id].r).length;
   el.innerHTML=`${dlgSwitch("s")}
@@ -3695,6 +3704,101 @@ function myQA(s){
     </div>`).join("")}
   </section>
   <button class="btn sm ghost" id="myDel" style="justify-self:start;color:var(--bad)">${MY.arm?"اضغط مرة أخرى للحذف":"احذف قصتي من هذا الجهاز"}</button>`;
+}
+
+const GROWS=[
+{id:"icti",em:"🍵",g:"m",f:"ı / i",L:[["İçti.","شرب."],["Ali içti.","علي شرب."],["Ali çay içti.","علي شرب شاياً."],["Ali sıcak çay içti.","علي شرب شاياً ساخناً."],["Ali sabah sıcak çay içti.","علي شرب شاياً ساخناً في الصباح."],["Ali, sabah balkonda sıcak çay içti.","علي شرب شاياً ساخناً في الشرفة صباحاً."]]},
+{id:"gitti",em:"🧺",g:"f",f:"i / e",L:[["Gitti.","ذهبت."],["Ayşe gitti.","عائشة ذهبت."],["Ayşe pazara gitti.","عائشة ذهبت إلى السوق."],["Ayşe erken pazara gitti.","عائشة ذهبت إلى السوق باكراً."],["Ayşe cumartesi erken pazara gitti.","عائشة ذهبت إلى السوق باكراً يوم السبت."],["Ayşe, cumartesi annesiyle erken pazara gitti.","عائشة ذهبت مع أمها إلى السوق باكراً يوم السبت."]]},
+{id:"bindi",em:"🚍",g:"m",f:"i / ü",L:[["Bindi.","ركب."],["Kamal bindi.","كمال ركب."],["Kamal metrobüse bindi.","كمال ركب الميتروبوس."],["Kamal erken metrobüse bindi.","كمال ركب الميتروبوس باكراً."],["Kamal sabah erken metrobüse bindi.","كمال ركب الميتروبوس باكراً في الصباح."],["Kamal, sabah işe gitmek için erken metrobüse bindi.","كمال ركب الميتروبوس باكراً في الصباح ليذهب إلى العمل."]]},
+{id:"okudu",em:"📖",g:"f",f:"o / u",L:[["Okudu.","قرأ."],["Can okudu.","جان قرأ."],["Can kitap okudu.","جان قرأ كتاباً."],["Can güzel bir kitap okudu.","جان قرأ كتاباً جميلاً."],["Can akşam güzel bir kitap okudu.","جان قرأ كتاباً جميلاً في المساء."],["Can, akşam odasında güzel bir kitap okudu.","جان قرأ كتاباً جميلاً في غرفته مساءً."]]},
+{id:"aldi",em:"🥐",g:"m",f:"o / ö",L:[["Aldı.","اشترى."],["Ömer aldı.","عمر اشترى."],["Ömer börek aldı.","عمر اشترى بوريك."],["Ömer sıcak börek aldı.","عمر اشترى بوريك ساخناً."],["Ömer fırından sıcak börek aldı.","عمر اشترى بوريك ساخناً من الفرن."],["Ömer, öğlen köşedeki fırından sıcak börek aldı.","عمر اشترى ظهراً بوريك ساخناً من الفرن الذي على الزاوية."]]},
+{id:"uctu",em:"🐦",g:"f",f:"u / ü",L:[["Uçtu.","طار."],["Kuş uçtu.","الطائر طار."],["Küçük kuş uçtu.","الطائر الصغير طار."],["Küçük kuş ağaca uçtu.","الطائر الصغير طار إلى الشجرة."],["Küçük kuş, bahçedeki ağaca uçtu.","الطائر الصغير طار إلى الشجرة التي في الحديقة."],["Küçük mavi kuş, bahçedeki yüksek ağaca uçtu.","الطائر الأزرق الصغير طار إلى الشجرة العالية التي في الحديقة."]]},
+{id:"yikadi",em:"🍽️",g:"m",f:"ı / i",L:[["Yıkadı.","غسلت."],["Zeynep yıkadı.","زينب غسلت."],["Zeynep bulaşıkları yıkadı.","زينب غسلت الصحون."],["Zeynep yemekten sonra bulaşıkları yıkadı.","زينب غسلت الصحون بعد الأكل."],["Zeynep, akşam yemekten sonra bütün bulaşıkları yıkadı.","زينب غسلت كل الصحون بعد العشاء."]]},
+{id:"kostu",em:"🐕",g:"f",f:"o / ö · s / ş",L:[["Koştu.","ركض."],["Köpek koştu.","الكلب ركض."],["Köpek parkta koştu.","الكلب ركض في الحديقة."],["Siyah köpek parkta koştu.","الكلب الأسود ركض في الحديقة."],["Siyah köpek, sabah parkta çok hızlı koştu.","الكلب الأسود ركض بسرعة كبيرة في الحديقة صباحاً."]]},
+{id:"pisirdi",em:"🍲",g:"m",f:"s / ş",L:[["Pişirdi.","طبخت."],["Annem pişirdi.","أمي طبخت."],["Annem çorba pişirdi.","أمي طبخت شوربة."],["Annem mercimek çorbası pişirdi.","أمي طبخت شوربة عدس."],["Annem akşam mercimek çorbası pişirdi.","أمي طبخت شوربة عدس في المساء."],["Annem, soğuk bir akşam bize sıcak mercimek çorbası pişirdi.","في مساء بارد، طبخت لنا أمي شوربة عدس ساخنة."]]},
+{id:"yazdi",em:"📰",g:"f",f:"a / ı",L:[["Yazdı.","كتب."],["Selim yazdı.","سليم كتب."],["Selim haber yazdı.","سليم كتب خبراً."],["Selim önemli bir haber yazdı.","سليم كتب خبراً مهماً."],["Selim ofiste önemli bir haber yazdı.","سليم كتب خبراً مهماً في المكتب."],["Selim, dün gece ofiste çok önemli bir haber yazdı.","سليم كتب ليلة أمس في المكتب خبراً مهماً جداً."]]},
+{id:"geldi",em:"🎉",g:"m",f:"g / ğ",L:[["Geldi.","جاء."],["Misafir geldi.","جاء ضيف."],["Misafirler geldi.","جاء الضيوف."],["Akşam misafirler geldi.","جاء الضيوف في المساء."],["Akşam bize misafirler geldi.","جاءنا ضيوف في المساء."],["Bayram akşamı bize Ankara'dan misafirler geldi.","مساء العيد جاءنا ضيوف من أنقرة."]]},
+{id:"yagdi",em:"🌧️",g:"f",f:"g / ğ",L:[["Yağdı.","هطل."],["Yağmur yağdı.","هطل المطر."],["Bütün gün yağmur yağdı.","هطل المطر طوال اليوم."],["İstanbul'da bütün gün yağmur yağdı.","هطل المطر طوال اليوم في إسطنبول."],["Dün İstanbul'da bütün gün yağmur yağdı.","أمس هطل المطر طوال اليوم في إسطنبول."],["Dün İstanbul'da bütün gün soğuk ve sert bir yağmur yağdı.","أمس هطل مطر بارد وشديد طوال اليوم في إسطنبول."]]},
+{id:"oynadi",em:"⚽",g:"m",f:"c / ç",L:[["Oynadı.","لعبوا."],["Çocuklar oynadı.","الأطفال لعبوا."],["Çocuklar top oynadı.","الأطفال لعبوا بالكرة."],["Çocuklar bahçede top oynadı.","الأطفال لعبوا بالكرة في الحديقة."],["Çocuklar okuldan sonra bahçede top oynadı.","الأطفال لعبوا بالكرة في الحديقة بعد المدرسة."],["Neşeli çocuklar, okuldan sonra geniş bahçede top oynadı.","الأطفال المرحون لعبوا بالكرة في الحديقة الواسعة بعد المدرسة."]]},
+{id:"aradi",em:"📞",g:"f",f:"a / ı",L:[["Aradı.","اتصلت."],["Leyla aradı.","ليلى اتصلت."],["Leyla annesini aradı.","ليلى اتصلت بأمها."],["Leyla telefonla annesini aradı.","ليلى اتصلت بأمها بالهاتف."],["Leyla akşam telefonla annesini aradı.","ليلى اتصلت بأمها بالهاتف في المساء."],["Leyla, her akşam olduğu gibi telefonla annesini aradı.","ليلى اتصلت بأمها بالهاتف كما تفعل كل مساء."]]},
+{id:"dikti",em:"🌳",g:"m",f:"i / ı",L:[["Dikti.","زرعوا."],["Öğrenciler dikti.","الطلاب زرعوا."],["Öğrenciler ağaç dikti.","الطلاب زرعوا أشجاراً."],["Öğrenciler parka ağaç dikti.","الطلاب زرعوا أشجاراً في الحديقة."],["Öğrenciler parka yirmi ağaç dikti.","الطلاب زرعوا عشرين شجرة في الحديقة."],["Öğrenciler, pazar sabahı parka yirmi küçük ağaç dikti.","الطلاب زرعوا صباح الأحد عشرين شجرة صغيرة في الحديقة."]]},
+{id:"gordu",em:"⛴️",g:"f",f:"o / ö · u / ü",L:[["Gördü.","رأت."],["Elif gördü.","إليف رأت."],["Elif martıları gördü.","إليف رأت النوارس."],["Elif vapurda martıları gördü.","إليف رأت النوارس على العبّارة."],["Elif vapurda beyaz martıları gördü.","إليف رأت النوارس البيضاء على العبّارة."],["Elif, Kadıköy vapurunda uçan beyaz martıları gördü.","إليف رأت النوارس البيضاء الطائرة على عبّارة قاضي كوي."]]}
+];
+
+Object.assign(DLG_W,{"içti":"شربَ","balkonda":"في الشرفة","gitti":"ذهبَ","pazara":"إلى السوق","annesiyle":"مع أمّه / أمّها","bindi":"ركبَ","metrobüse":"الميتروبوسَ (ركب الميتروبوس)","okudu":"قرأَ","aldı":"أخذَ / اشترى","börek":"بوريك (معجنات)","köşedeki":"الذي على الزاوية","uçtu":"طارَ","kuş":"طائر","ağaca":"إلى الشجرة","bahçedeki":"الذي في الحديقة","yüksek":"عالٍ","yıkadı":"غسلَ","bulaşıkları":"الصحونَ المتّسخة","bütün":"كل / طوال","koştu":"ركضَ","köpek":"كلب","parkta":"في الحديقة العامة","siyah":"أسود","pişirdi":"طبخَ","annem":"أمّي","bize":"لنا / إلينا","yazdı":"كتبَ","ofiste":"في المكتب","dün":"أمس","misafir":"ضيف","misafirler":"الضيوف","bayram":"عيد","akşamı":"مساءَ","ankara'dan":"من أنقرة","yağdı":"هطلَ","yağmur":"مطر","sert":"شديد / قاسٍ","oynadı":"لعبَ","çocuklar":"الأطفال","top":"كرة","bahçede":"في الحديقة","okuldan":"من المدرسة","neşeli":"مرح","geniş":"واسع","aradı":"اتصلَ / بحثَ","annesini":"أمَّه / أمَّها","olduğu":"كونه (her akşam olduğu gibi: كما كل مساء)","dikti":"زرعَ","öğrenciler":"الطلاب","sabahı":"صباحَ","gördü":"رأى","martıları":"النوارسَ","kadıköy":"قاضي كوي","vapurunda":"على عبّارة","uçan":"الطائر (الذي يطير)"});
+
+/* ================= growing sentences (خطوة خطوة) ================= */
+// each story starts with one verb; every line adds a word or two. New words are coloured, and the letters the story trains are marked.
+const GR={id:null,tr:false,slow:false,me:false};
+const grSt=()=>S.gr||(S.gr={});
+const grClean=w=>trLow(w).replace(/['’].*$/,"");
+function grWords(text,prev,focus){
+  const pw=new Set((prev||"").split(/[^A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû'’]+/).filter(Boolean).map(trLow));
+  const fl=new Set(focus||[]);
+  return String(text).split(/([A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû]+(?:['’][A-Za-zçğıöşüâîû]+)?)/).map((p,i)=>{
+    if(!(i%2)) return esc(p);
+    const inner=[...p].map(c=>fl.has(trLow(c))?`<b class="fl">${esc(c)}</b>`:esc(c)).join("");
+    return `<span class="wd${prev!=null&&!pw.has(trLow(p))?" nw":""}" data-w="${esc(p)}">${inner}</span>`;
+  }).join("");
+}
+const grFocus=g=>(g.f.match(/[a-zçğıöşü]/g)||[]);
+function vGrows(el){
+  const st=grSt(), done=GROWS.filter(g=>st[g.id]).length;
+  el.innerHTML=`${dlgSwitch("g")}
+  <div><h1 class="sec-title">خطوة خطوة</h1><p class="muted" style="margin:4px 0 0">قصص الجملة المتنامية: تبدأ بكلمة واحدة، وفي كل سطر تُضاف كلمة جديدة ملوّنة حتى تكتمل الجملة. اقرأ كل سطر بصوت عالٍ ثم استمع وصحّح نطقك. الحروف المتشابهة التي تتدرّب عليها مُبرزة بالأحمر.</p></div>
+  <section class="card" style="display:grid;gap:8px">
+    <div class="row" style="justify-content:space-between"><span style="font-weight:600">أنهيت ${done} من ${GROWS.length}</span></div>
+    <div class="progress"><i style="width:${done/GROWS.length*100}%"></i></div>
+  </section>
+  <div class="dl-list">${GROWS.map((g,i)=>`<button class="dl-item ${st[g.id]?"done":""}" data-go="grow" data-arg="${g.id}">
+    <span class="em" aria-hidden="true">${g.em}</span>
+    <div style="min-width:0"><b>${i+1}. <bdi class="tr">${esc(g.L[0][0].replace(/\.$/,""))}</bdi> · ${esc(g.L[0][1].replace(/\.$/,""))}</b><small class="tr" style="font-size:13px;text-align:right">${esc(g.L[g.L.length-1][0])}</small></div>
+    <span class="st"><span class="pill b tr">${esc(g.f)}</span>${st[g.id]?`<span class="pill">✓</span>`:""}</span>
+  </button>`).join("")}</div>`;
+}
+function vGrow(el){
+  const g=GROWS.find(x=>x.id===cur.arg); if(!g){cur.view="grows"; return vGrows(el);}
+  const idx=GROWS.indexOf(g), nx=GROWS[idx+1], pv=GROWS[idx-1], fc=grFocus(g);
+  if(GR.id!==g.id){GR.id=g.id;}
+  const playLbl=()=>GR.me?IC.mic+" أقرأ أنا ثم أسمع":IC.spk+" اقرأ لي";
+  el.innerHTML=`
+  <div class="row" style="justify-content:space-between"><button class="back" data-go="grows">${IC.arrow} خطوة خطوة</button><span class="muted" style="font-size:13px">${idx+1} / ${GROWS.length}</span></div>
+  <section class="card" style="display:grid;gap:10px">
+    <div class="dl-head"><span class="em" aria-hidden="true">${g.em}</span><div style="min-width:0"><h1 class="sec-title tr" style="font-size:24px;justify-content:flex-end">${esc(g.L[0][0].replace(/\.$/,""))}</h1><div class="muted">${esc(g.L[0][1])}</div></div><span class="pill b tr" style="margin-inline-start:auto">${esc(g.f)}</span></div>
+    <div class="row" style="justify-content:space-between">
+      <div class="row" style="gap:8px"><button class="btn pri" id="grAll">${DL.run?IC.stop+" إيقاف":playLbl()}</button><button class="btn sm" id="grSlow" style="${GR.slow?"background:var(--soft-turq);border-color:var(--turq)":""}">🐢 ${GR.slow?"بطيء":"عادي"}</button></div>
+      <label class="row" style="gap:6px;font-size:13.5px"><input type="checkbox" id="grTr" ${GR.tr?"checked":""}> الترجمة</label>
+    </div>
+    <label class="row" style="gap:6px;font-size:13.5px"><input type="checkbox" id="grMe" ${GR.me?"checked":""}> أقرأ أنا أولاً: يظهر السطر، أقرؤه بصوت عالٍ، ثم أسمع النطق الصحيح</label>
+  </section>
+  <section class="card st-text gr-text">${g.L.map((l,i)=>`<div class="st-line" data-li="${i}"><button class="speak" data-sl="${i}" aria-label="استمع">${IC.spk}</button><div style="min-width:0;flex:1;display:grid;gap:2px"><div class="tl">${grWords(l[0],i?g.L[i-1][0]:null,fc)}</div>${GR.tr?`<div class="al">${esc(l[1])}</div>`:`<button class="rv" data-rv="${i}">الترجمة</button>`}</div></div>`).join("")}</section>
+  <p class="muted" style="margin:0;font-size:12.5px"><span class="gr-key nw">الكلمة الجديدة</span> · <span class="gr-key"><b class="fl">الحروف</b> التي تتدرّب عليها</span> · اضغط أي كلمة لمعناها</p>
+  <div class="row" style="justify-content:space-between">
+    ${pv?`<button class="btn ghost" data-go="grow" data-arg="${pv.id}">السابقة</button>`:"<span></span>"}
+    ${nx?`<button class="btn pri" data-go="grow" data-arg="${nx.id}">التالية</button>`:`<button class="btn" data-go="grows">كل القصص</button>`}
+  </div>`;
+  const rate=()=>GR.slow?0.8:1;
+  const mark=i=>{el.querySelectorAll(".st-line").forEach(b=>b.classList.toggle("on",+b.dataset.li===i)); const b=el.querySelector(`.st-line[data-li="${i}"]`); if(b&&i>=0&&b.scrollIntoView) b.scrollIntoView({block:"nearest",behavior:"smooth"});};
+  const btn=$("#grAll",el);
+  btn.onclick=async()=>{
+    if(DL.run){dlgStop(); btn.innerHTML=playLbl(); mark(-1); return;}
+    const run=DL.run={}; btn.innerHTML=IC.stop+" إيقاف";
+    for(let i=0;i<g.L.length;i++){
+      if(DL.run!==run) return; mark(i);
+      if(GR.me){ await sleep(1800+g.L[i][0].length*70); if(DL.run!==run) return; }
+      await dlgSpeak(g.L[i][0],g.g,rate()); if(DL.run!==run) return; await sleep(GR.slow?700:500);
+    }
+    if(DL.run!==run) return; DL.run=null; mark(-1); btn.innerHTML=playLbl();
+    const st=grSt(); if(!st[g.id]){st[g.id]=1; addXP(5); toast("+5 نقاط · أنهيت القصة");} else save();
+  };
+  $("#grSlow",el).onclick=()=>{GR.slow=!GR.slow; const b=$("#grSlow",el); b.innerHTML="🐢 "+(GR.slow?"بطيء":"عادي"); b.style.cssText=GR.slow?"background:var(--soft-turq);border-color:var(--turq)":"";};
+  $("#grTr",el).onchange=e=>{GR.tr=e.target.checked; const y=window.scrollY; dlgStop(); render(); window.scrollTo(0,y);};
+  $("#grMe",el).onchange=e=>{GR.me=e.target.checked; if(!DL.run) btn.innerHTML=playLbl();};
+  el.addEventListener("click",e=>{
+    const sl=e.target.closest("[data-sl]"); if(sl){e.stopPropagation(); DL.run=null; btn.innerHTML=playLbl(); const i=+sl.dataset.sl; mark(i); dlgSpeak(g.L[i][0],g.g,rate()).finally(()=>{if(!DL.run) mark(-1);}); return;}
+    const r=e.target.closest("[data-rv]"); if(r){r.outerHTML=`<div class="al">${esc(g.L[+r.dataset.rv][1])}</div>`; return;}
+    const w=e.target.closest(".wd"); if(w){dlgWordPop(el,w); return;}
+  });
 }
 
 /* ================= search ================= */

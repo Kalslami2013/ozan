@@ -1,5 +1,5 @@
 // أوزان — يعمل دون إنترنت. الصفحة تُجلب حديثة حين يتوفر الاتصال، والأصوات تُحفظ بعد أول تشغيل.
-const VERSION='ozan-v7';
+const VERSION='ozan-v8';
 const SHELL=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png','./sounds.json','./dlg.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('ozan-')&&x!==VERSION).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

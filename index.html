@@ -556,6 +556,7 @@ function deviceSpeak(text,tok,pitch){
 async function speak(text){
   if(!text) return; unlockAudio(); stopAudio(); const tok=AUD.token; AUD.rate=1;
   try{ const c=await clipFor(text); if(tok!==AUD.token) return; if(c) return await playBuf(c,tok); }catch(e){}
+  try{ const c=await dlgClip(normKey(text)); if(tok!==AUD.token) return; if(c) return await playBuf(c,tok); }catch(e){}
   try{ const ab=await serverTTS(text); if(tok!==AUD.token) return; if(ab) return await playBuf(ab,tok); }catch(e){}
   if(tok!==AUD.token) return;
   return deviceSpeak(text,tok);
@@ -2234,7 +2235,7 @@ $("#brand").onclick=()=>go("home"); $("#setBtn").onclick=()=>go("settings"); $("
 function render(){
   navRender(); hdr();
   const m=$("#main");
-  const v={home:vHome,lessons:vLessons,lesson:vLesson,unit:vUnit,vocab:vVocab,practice:vPractice,tutor:vTutor,dialogs:vDialogs,dialog:vDialog,stories:vStories,story:vStory,grows:vGrows,grow:vGrow,tools:vTools,settings:vSettings,vatan:vVatan,search:vSearch}[cur.view]||vHome;
+  const v={home:vHome,lessons:vLessons,lesson:vLesson,unit:vUnit,vocab:vVocab,practice:vPractice,tutor:vTutor,dialogs:vDialogs,dialog:vDialog,stories:vStories,story:vStory,grows:vGrows,grow:vGrow,a2l:vA2L,tools:vTools,settings:vSettings,vatan:vVatan,search:vSearch}[cur.view]||vHome;
   m.innerHTML=""; const el=document.createElement("div"); el.className="view"; m.appendChild(el); v(el);
 }
 
@@ -2282,6 +2283,11 @@ function vHome(el){
     <div style="min-width:0"><span>جديد · ${STORIES.length} قصص مسموعة</span><b>قصص قصيرة سهلة</b><span>اقرأ وأنت تسمع، واضغط أي كلمة لمعناها، ثم أجب عن الأسئلة</span></div>
   </button>
 
+  <button class="action" id="a2Home">
+    <div class="ic" style="background:var(--soft-cobalt);color:var(--cobalt)">${IC.book}</div>
+    <div style="min-width:0"><span>جديد · منهج A2 من كتاب جامعة إسطنبول</span><b>${esc((A2.find(l=>!(S.a2&&S.a2[l.id]&&S.a2[l.id].q!=null))||A2[0]).t)}</b><span>شرح، وجداول، وأمثلة كثيرة مسموعة، وحوار، وتمرين</span></div>
+  </button>
+
   <button class="action" data-go="grows">
     <div class="ic" style="background:var(--soft-bole);color:var(--bole)">${IC.spk}</div>
     <div style="min-width:0"><span>جديد · ${GROWS.length} قصة للقراءة والنطق</span><b>خطوة خطوة: جملة تكبر سطراً بعد سطر</b><span>تبدأ بكلمة واحدة وتُضاف كلمة في كل سطر، مع تدريب على الحروف المتشابهة</span></div>
@@ -2321,6 +2327,7 @@ function vHome(el){
     </div>
   </div>`;
   $("#nextUnit",el).onclick=()=>go("unit",nu.id);
+  $("#a2Home",el).onclick=()=>{const l=A2.find(l=>!(S.a2&&S.a2[l.id]&&S.a2[l.id].q!=null))||A2[0]; go("a2l",l.id);};
   $("#askW",el).onclick=()=>{T.mode="explain"; T.prefill="اشرح لي كلمة «"+w.tr+"» مع أمثلة من الحياة اليومية."; go("tutor");};
 }
 
@@ -2396,9 +2403,10 @@ function abcWidget(box){
 /* ================= LESSONS ================= */
 const LV={tab:"core"};
 function vLessons(el){
+  if(LV.tab==="a2") return vA2List(el);
   const unitsDone=UNITS.filter(u=>S.units[u.id]).length;
   let h=`<div><h1 class="sec-title">الدروس</h1></div>
-  <div class="tabs-s"><button aria-pressed="${LV.tab==="core"}" data-lt="core">الدروس الأساسية (${LESSONS.length})</button><button aria-pressed="${LV.tab==="cur"}" data-lt="cur">المنهج الكامل A1–C1 (${UNITS.length})</button><button data-go="vatan">مقابلة الجنسية</button></div>`;
+  <div class="tabs-s"><button aria-pressed="${LV.tab==="core"}" data-lt="core">الدروس الأساسية (${LESSONS.length})</button><button aria-pressed="${LV.tab==="a2"}" data-lt="a2">منهج A2 (${A2.length})</button><button aria-pressed="${LV.tab==="cur"}" data-lt="cur">المنهج الكامل A1–C1 (${UNITS.length})</button><button data-go="vatan">مقابلة الجنسية</button></div>`;
   if(LV.tab==="core"){
     const lv={A1:"المستوى المبتدئ",A2:"ما قبل المتوسط",B1:"المتوسط"};
     h+=`<p class="muted" style="margin:0">دروس مكتوبة بالكامل مع جداول وأمثلة مسموعة واختبارات. ابدأ بها لتثبيت الأساس.</p>`;
@@ -3798,6 +3806,155 @@ function vGrow(el){
     const sl=e.target.closest("[data-sl]"); if(sl){e.stopPropagation(); DL.run=null; btn.innerHTML=playLbl(); const i=+sl.dataset.sl; mark(i); dlgSpeak(g.L[i][0],g.g,rate()).finally(()=>{if(!DL.run) mark(-1);}); return;}
     const r=e.target.closest("[data-rv]"); if(r){r.outerHTML=`<div class="al">${esc(g.L[+r.dataset.rv][1])}</div>`; return;}
     const w=e.target.closest(".wd"); if(w){dlgWordPop(el,w); return;}
+  });
+}
+
+const A2U={1:["Gezelim Görelim","لنتجوّل ونرَ"]};
+const A2=[
+{id:"a2-1a",u:1,t:"الأمر",tt:"Emir kipi",topic:"في المطبخ: الوصفات، والطريق، ونصائح الصحة",
+intro:"صيغة الأمر تطلب بها من شخص أن يفعل شيئاً أو ألّا يفعله: في وصفات الطبخ، ووصف الطريق، واللافتات، والنصائح. لا يوجد أمر لـ«أنا» ولا لـ«نحن».",
+rules:["للصديق (sen): جذر الفعل وحده: gel (تعال)، otur (اجلس)، doğra (قطّع).","للاحترام أو الجمع (siz): الجذر + ‎-in / -ın / -un / -ün، وبعد حرف متحرك ‎-yin: gelin، oturun، bekleyin. وفي اللافتات الرسمية ‎-iniz: Lütfen bekleyiniz.","للغائب (o): الجذر + ‎-sin / -sın / -sun / -sün: gelsin (ليأتِ)، otursun (ليجلس). وللجمع (onlar): gelsinler.","النفي: ‎-me / -ma بعد الجذر: gelme، gelmeyin، gelmesin.","السؤال يكون مع الغائب فقط: Ahmet de gelsin mi? (هل يأتي أحمد أيضاً؟)","عبارات يومية مبنية على الأمر: Kolay gelsin، Geçmiş olsun، Afiyet olsun، Hayırlı olsun."],
+table:{h:["الضمير","مثبت","منفي","سؤال"],r:[["sen — أنت","gel","gelme","—"],["o — هو / هي","gelsin","gelmesin","gelsin mi"],["siz — أنتم / حضرتك","gelin / geliniz","gelmeyin / gelmeyiniz","—"],["onlar — هم","gelsinler","gelmesinler","gelsinler mi"]]},
+ex:[["Soğanı ince ince doğra.","قطّع البصل رقيقاً."],["Suyu kaynatın ve makarnayı ekleyin.","اغلوا الماء وأضيفوا المعكرونة."],["İki yumurtayı çırpın, biraz tuz ekleyin.","اخفقوا بيضتين وأضيفوا قليلاً من الملح."],["Patatesleri on beş dakika haşlayın.","اسلقوا البطاطس خمس عشرة دقيقة."],["Makarnayı süzün ve üstüne peynir rendeleyin.","صفّوا المعكرونة وابشروا الجبن فوقها."],["Düz gidin, ikinci sokaktan sağa dönün.","امشوا مستقيماً، ثم انعطفوا يميناً من الشارع الثاني."],["Köprüden sonra sola dönün ve caddeyi geçin.","بعد الجسر انعطفوا يساراً واعبروا الشارع."],["Lütfen kapıyı kapat.","أغلق الباب من فضلك."],["Derse geç kalma!","لا تتأخر عن الدرس!"],["Buraya park etmeyin.","لا تركنوا سياراتكم هنا."],["Lütfen sessiz olun.","كونوا هادئين من فضلكم."],["Bol su için ve düzenli uyuyun.","اشربوا ماءً كثيراً وناموا بانتظام."],["Her gün yarım saat yürüyün.","امشوا نصف ساعة كل يوم."],["Çok tuz yemeyin.","لا تأكلوا الملح كثيراً."],["Ahmet de toplantıya gelsin mi?","هل يأتي أحمد أيضاً إلى الاجتماع؟"],["Evet, gelsin. Hayır, gelmesin.","نعم، ليأتِ. لا، لا يأتِ."],["Çocuklar bahçede oynasın.","ليلعب الأطفال في الحديقة."],["Muhabir haberi saat beşte göndersin.","ليرسل المراسل الخبر في الساعة الخامسة."],["Geçmiş olsun, çabuk iyileşin.","سلامتك، اشفَ سريعاً."]],
+dlg:{t:"وصفة المنمن بالهاتف",r:{m:["Oğul","الابن"],f:["Anne","الأم"]},L:[
+["m","Anne, menemen yapmak istiyorum. Nasıl yapayım?","أمي، أريد أن أطبخ المنمن. كيف أطبخه؟"],
+["f","Önce bir soğanı ve iki biberi doğra.","أولاً قطّع بصلة وفلفلتين."],
+["m","Tamam, doğradım. Sonra?","حسناً، قطّعتها. ثم؟"],
+["f","Tavaya biraz yağ koy ve biberleri kızart.","ضع قليلاً من الزيت في المقلاة واقلِ الفلفل."],
+["m","Domatesleri de ekleyeyim mi?","هل أضيف الطماطم أيضاً؟"],
+["f","Evet, domatesleri rendele ve ekle. Beş dakika pişir.","نعم، ابشر الطماطم وأضفها. واطبخها خمس دقائق."],
+["m","Yumurtaları ne zaman koyayım?","متى أضع البيض؟"],
+["f","En son yumurtaları kır, biraz tuz ekle ve karıştır.","في النهاية اكسر البيض، وأضف قليلاً من الملح وحرّك."],
+["m","Çok kolaymış!","سهل جداً!"],
+["f","Ama ocağı çok açma, yavaş pişsin. Afiyet olsun!","لكن لا تجعل النار قوية، ليطبخ على مهل. بالعافية!"]]},
+words:[["doğramak","يقطّع"],["haşlamak","يسلق"],["çırpmak","يخفق"],["kaynatmak","يغلي"],["kızartmak","يقلي"],["rendelemek","يبشر"],["süzmek","يصفّي"],["eklemek","يضيف"],["karıştırmak","يحرّك / يخلط"],["pişirmek","يطبخ"],["tava","مقلاة"],["ocak","موقد"],["malzeme","مكوّنات"],["tarif","وصفة"],["dilim","شريحة"],["demet","حزمة"],["avuç","حفنة"],["sağa dönmek","ينعطف يميناً"],["düz gitmek","يمشي مستقيماً"]],
+quiz:[["«اجلس» لصديقك:",["Otur","Oturun","Otursun","Oturma"],0],["«لا تتأخروا» (siz):",["Geç kalmayın","Geç kalma","Geç kalmasın","Geç kalın"],0],["«ليأتِ أحمد»:",["Ahmet gelsin","Ahmet gel","Ahmet gelin","Ahmet gelme"],0],["نفي «okusun»:",["okumasın","okusunma","okumasun","okumuyor"],0],["ماذا تقول لشخص مريض؟",["Geçmiş olsun","Afiyet olsun","Hayırlı olsun","Kolay gelsin"],0],["«انتظروا من فضلكم»:",["Lütfen bekleyin","Lütfen bekle","Lütfen beklesin","Lütfen beklemeyin"],0]]},
+
+{id:"a2-1b",u:1,t:"الرغبة والاقتراح",tt:"İstek kipi",topic:"في المطعم: الطلب والاقتراح والعزومة",
+intro:"صيغة الرغبة تقول بها «دعني أفعل» أو «لنفعل»، وتسأل بها «هل أفعل؟» و«هل نفعل؟». هي أكثر صيغة ستسمعها في المطعم والمقهى وبين الأصدقاء.",
+rules:["مع «أنا» (ben): الجذر + ‎-eyim / -ayım، وبعد حرف متحرك ‎-yeyim / -yayım: alayım (سآخذ / دعني آخذ)، içeyim، okuyayım.","مع «نحن» (biz): الجذر + ‎-elim / -alım، وبعد حرف متحرك ‎-yelim / -yalım: gidelim (لنذهب)، yiyelim (لنأكل)، bekleyelim.","السؤال بـ mi: Gidelim mi? (هل نذهب؟) Ne yapayım? (ماذا أفعل؟) Alayım mı? (هل آخذ؟)","النفي: ‎-me / -ma ثم y: gitmeyelim (لا نذهب)، almayayım (لن آخذ).","في الأفعال git و et يلين t إلى d: gideyim، gidelim، edelim.","Haydi / Hadi قبلها للتشجيع: Hadi çıkalım! (هيّا لنخرج!)"],
+table:{h:["الضمير","مثبت","منفي","سؤال"],r:[["ben — gitmek","gideyim","gitmeyeyim","gideyim mi"],["biz — gitmek","gidelim","gitmeyelim","gidelim mi"],["ben — almak","alayım","almayayım","alayım mı"],["biz — almak","alalım","almayalım","alalım mı"],["ben — okumak","okuyayım","okumayayım","okuyayım mı"],["biz — okumak","okuyalım","okumayalım","okuyalım mı"]]},
+ex:[["Ben bir mercimek çorbası alayım.","سآخذ شوربة عدس."],["Bir porsiyon künefe alalım mı?","هل نأخذ صحن كنافة؟"],["Hadi, dışarı çıkalım!","هيّا، لنخرج!"],["Akşam yemeğini nerede yiyelim?","أين نتناول العشاء؟"],["Bu lokantada oturalım, manzarası çok güzel.","لنجلس في هذا المطعم، منظره جميل جداً."],["Garsonu çağırayım mı?","هل أنادي النادل؟"],["Hesabı ben ödeyeyim.","دعني أدفع الحساب."],["Ne içelim? Ayran mı, şalgam mı?","ماذا نشرب؟ عيران أم شلغم؟"],["Bugün tatlı yemeyelim, çok yedik.","لا نأكل حلوى اليوم، أكلنا كثيراً."],["Taksiye binmeyelim, yürüyelim.","لا نركب التاكسي، لنمشِ."],["Masayı ben ayırtayım mı?","هل أحجز الطاولة أنا؟"],["Sana bir kahve ısmarlayayım.","دعني أعزمك على قهوة."],["Film saat sekizde başlıyor, acele edelim.","الفيلم يبدأ في الثامنة، لنستعجل."],["Annemi arayayım, beni bekliyor.","دعني أتصل بأمي، إنها تنتظرني."],["Bu akşam haberleri birlikte izleyelim.","لنشاهد الأخبار معاً هذا المساء."],["Pencereyi açayım mı? Hava çok sıcak.","هل أفتح النافذة؟ الجو حار جداً."],["Burada yüksek sesle konuşmayalım, bebek uyuyor.","لا نتكلّم بصوت عالٍ هنا، الطفل نائم."],["Yarın erken kalkalım ve kahvaltıyı dışarıda yapalım.","لنستيقظ باكراً غداً ونفطر في الخارج."]],
+dlg:{t:"صديقان في المطعم",r:{m:["Murat","مراد"],f:["Elif","إليف"]},L:[
+["f","Çok acıktım. Şu lokantaya girelim mi?","جعت كثيراً. هل ندخل هذا المطعم؟"],
+["m","Girelim. Cam kenarına oturalım.","لندخل. لنجلس بجانب النافذة."],
+["f","Menüye bakalım. Ben bir ezogelin çorbası alayım.","لننظر في القائمة. سآخذ شوربة إيزوغلين."],
+["m","Ben çorba içmeyeyim, doğrudan ana yemek alayım.","أنا لن أشرب الشوربة، سآخذ الطبق الرئيسي مباشرة."],
+["f","Adana kebap mı alalım, ızgara köfte mi?","هل نأخذ كباب أضنة أم كفتة مشوية؟"],
+["m","Köfte alalım, kebap çok acı olabilir.","لنأخذ الكفتة، فالكباب قد يكون حاراً جداً."],
+["f","Tamam. Tatlı da yiyelim mi?","حسناً. هل نأكل حلوى أيضاً؟"],
+["m","Yiyelim ama bir künefe alalım, ikimiz yiyelim.","لنأكل، لكن لنأخذ كنافة واحدة ونأكلها نحن الاثنين."],
+["f","Garsonu çağırayım mı?","هل أنادي النادل؟"],
+["m","Çağır. Bu sefer hesabı ben ödeyeyim.","ناديه. هذه المرة دعيني أدفع الحساب."],
+["f","Olmaz, bugün ben ısmarlayayım!","لا، اليوم أنا التي أعزمك!"]]},
+words:[["ana yemek","الطبق الرئيسي"],["tatlı","حلوى"],["porsiyon","حصّة / صحن"],["ısmarlamak","يعزم / يطلب"],["sipariş vermek","يطلب (طعاماً)"],["garson","نادل"],["hesap","الحساب"],["rezervasyon","حجز"],["ızgara","مشوي"],["acı","حارّ"],["bahşiş","بقشيش"],["içecek","مشروب"],["acıkmak","يجوع"],["doymak","يشبع"],["acele etmek","يستعجل"],["manzara","منظر"]],
+quiz:[["«سآخذ شاياً» (طلب في المقهى):",["Bir çay alayım","Bir çay al","Bir çay alsın","Bir çay alın"],0],["«لنذهب»:",["Gidelim","Gideyim","Gitsin","Gidin"],0],["«هل نجلس هنا؟»:",["Burada oturalım mı?","Burada otur mu?","Burada otursun mu?","Burada oturun mu?"],0],["نفي «gidelim»:",["gitmeyelim","gidmeyelim","gitmelim","gidelim değil"],0],["«دعني أدفع الحساب»:",["Hesabı ben ödeyeyim","Hesabı sen öde","Hesabı ödesin","Hesabı ödeyin"],0],["«içmek» مع ben:",["içeyim","içayım","içelim","içsin"],0]]},
+
+{id:"a2-1c",u:1,t:"اللواحق ‎-lı و‎-sız و‎-lık",tt:"Yapım ekleri: -lI, -sIz, -lIk",topic:"وصف الناس والأشياء",
+intro:"ثلاث لواحق تصنع كلمات جديدة كثيرة من كلمة واحدة: ‎-lı تعني «فيه / ذو»، و‎-sız تعني «بلا»، و‎-lık تصنع اسماً جديداً. بها تصف الناس والطعام والأماكن بسهولة.",
+rules:["‎-lı / -li / -lu / -lü تعني «فيه / ذو / من»: tuzlu (مالح)، şekerli (بسكر)، bahçeli ev (بيت بحديقة)، gözlüklü (يلبس نظارة)، İstanbullu (من إسطنبول).","‎-sız / -siz / -suz / -süz تعني «بلا»: şekersiz (بلا سكر)، tuzsuz (بلا ملح)، işsiz (عاطل)، sessiz (هادئ: بلا صوت).","‎-lık / -lik / -luk / -lük تصنع اسماً جديداً: göz ← gözlük (نظارة)، tuz ← tuzluk (مملحة)، kitap ← kitaplık (رف كتب)، arkadaş ← arkadaşlık (صداقة)، güzel ← güzellik (جمال).","كل واحدة منها تتبع التوافق الرباعي: آخر حرف متحرك في الكلمة يحدد شكلها.","اللواحق تجتمع: sağlık (صحة) ← sağlıklı (صحّي)، iş ← işsiz ← işsizlik (بطالة)."],
+table:{h:["الكلمة","‎+lı (فيه)","‎+sız (بلا)","‎+lık (اسم)"],r:[["tuz — ملح","tuzlu","tuzsuz","tuzluk"],["şeker — سكر","şekerli","şekersiz","şekerlik"],["renk — لون","renkli","renksiz","—"],["akıl — عقل","akıllı","akılsız","—"],["iş — عمل","—","işsiz","işsizlik"],["arkadaş — صديق","—","arkadaşsız","arkadaşlık"],["göz — عين","—","—","gözlük"],["güzel — جميل","—","—","güzellik"]]},
+ex:[["Kardeşim uzun boylu ve kıvırcık saçlı.","أخي طويل القامة وشعره مجعّد."],["Ablam mavi gözlü ve sarı saçlı.","أختي الكبرى عيناها زرقاوان وشعرها أشقر."],["Babam gözlüklü ve bıyıklı bir adam.","أبي رجل يلبس نظارة وله شارب."],["Komşumuz çok güler yüzlü biri.","جارنا شخص بشوش جداً."],["Şekersiz bir kahve, lütfen.","قهوة بلا سكر من فضلك."],["Bu çorba biraz tuzsuz olmuş.","هذه الشوربة قليلة الملح."],["Bahçeli bir ev kiralamak istiyoruz.","نريد أن نستأجر بيتاً بحديقة."],["Ben Halepliyim, arkadaşım İstanbullu.","أنا من حلب، وصديقي من إسطنبول."],["Ali çok akıllı ve çalışkan bir öğrenci.","علي طالب ذكي ومجتهد جداً."],["Kalabalık şehirde sessiz bir yer bulmak zor.","في المدينة المزدحمة يصعب إيجاد مكان هادئ."],["Arkadaşlık çok önemli bir şey.","الصداقة شيء مهم جداً."],["Gözlüğümü evde unuttum.","نسيت نظارتي في البيت."],["Kitaplığında yüzlerce kitap var.","في مكتبته مئات الكتب."],["Tuzluğu bana verir misin?","هل تعطيني المملحة؟"],["Şehirde işsizlik artıyor.","البطالة تزداد في المدينة."],["Sağlıklı yaşamak için spor yapın.","مارسوا الرياضة لتعيشوا بصحة."],["Renkli gömlekler bana yakışmıyor.","القمصان الملوّنة لا تليق بي."],["Her sabah günlük gazeteyi okuyorum.","أقرأ الجريدة اليومية كل صباح."]],
+dlg:{t:"المتدرّب الجديد",r:{m:["Kerem","كرم"],f:["Selin","سلين"]},L:[
+["m","Yeni stajyeri gördün mü?","هل رأيتِ المتدرّب الجديد؟"],
+["f","Hangisi? Uzun boylu, gözlüklü olan mı?","أيّهم؟ الطويل الذي يلبس نظارة؟"],
+["m","Hayır, o muhasebeci. Stajyer kısa boylu ve kıvırcık saçlı.","لا، ذاك المحاسب. المتدرّب قصير وشعره مجعّد."],
+["f","Ha, tamam. Çok neşeli ve konuşkan biri.","آه، حسناً. شخص مرح جداً ويحب الكلام."],
+["m","Evet, ama biraz dikkatsiz. Bugün kahvemi şekerli getirdi!","نعم، لكنه غير منتبه قليلاً. اليوم أحضر قهوتي بالسكر!"],
+["f","Sen kahveni şekersiz mi içiyorsun?","هل تشرب قهوتك بلا سكر؟"],
+["m","Evet, sağlıklı beslenmeye çalışıyorum.","نعم، أحاول أن آكل طعاماً صحياً."],
+["f","Haklısın. Ben de artık tuzsuz yemek yiyorum.","معك حق. وأنا أيضاً صرت آكل طعاماً بلا ملح."],
+["m","Neyse, stajyer iyi niyetli bir genç. Ona yardımcı olalım.","على كل حال، المتدرّب شاب حسن النية. لنساعده."],
+["f","Tabii, arkadaşlık böyle başlar.","طبعاً، هكذا تبدأ الصداقة."]]},
+words:[["uzun boylu","طويل القامة"],["kısa boylu","قصير القامة"],["kıvırcık saçlı","شعره مجعّد"],["gözlüklü","يلبس نظارة"],["bıyıklı","له شارب"],["sakallı","له لحية"],["güler yüzlü","بشوش"],["neşeli","مرح"],["akıllı","ذكي"],["dikkatsiz","غير منتبه"],["sağlıklı","صحّي"],["işsizlik","بطالة"],["kitaplık","رف كتب / مكتبة"],["tuzluk","مملحة"],["gözlük","نظارة"],["arkadaşlık","صداقة"]],
+quiz:[["«قهوة بلا سكر»:",["şekersiz kahve","şekerli kahve","şekerlik kahve","şekersız kahve"],0],["«بيت بحديقة»:",["bahçeli ev","bahçesiz ev","bahçelik ev","bahçeyli ev"],0],["«نظارة» (من göz):",["gözlük","gözlü","gözsüz","gözlik"],0],["«الصداقة»:",["arkadaşlık","arkadaşlı","arkadaşsız","arkadaşlik"],0],["«مالح»:",["tuzlu","tuzluk","tuzsuz","tuzli"],0],["«عاطل عن العمل»:",["işsiz","işli","işlik","işsüz"],0]]}
+];
+
+/* ================= A2 curriculum (منهج A2) ================= */
+// follows the order and grammar of «İstanbul Yabancılar İçin Türkçe A2»; explanations, examples and dialogues are original
+// wraps every Turkish run (words, suffixes like -eyim / -ayım) so it keeps its order inside Arabic text
+function bidiTr(s){return String(s).replace(/\u200e/g,"").split(/(-?[A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû][A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû'’]*(?:(?:\s*\/\s*|\s+)-?[A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû][A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû'’]*)*[?!]?)/).map((p,i)=>i%2?`<bdi dir="ltr">${esc(p)}</bdi>`:esc(p)).join("");}
+const a2St=()=>S.a2||(S.a2={});
+function a2Tabs(){return `<div><h1 class="sec-title">الدروس</h1></div>
+  <div class="tabs-s"><button aria-pressed="${LV.tab==="core"}" data-lt="core">الدروس الأساسية (${LESSONS.length})</button><button aria-pressed="${LV.tab==="a2"}" data-lt="a2">منهج A2 (${A2.length})</button><button aria-pressed="${LV.tab==="cur"}" data-lt="cur">المنهج الكامل A1–C1 (${UNITS.length})</button><button data-go="vatan">مقابلة الجنسية</button></div>`;}
+function vA2List(el){
+  const st=a2St(), done=A2.filter(l=>st[l.id]&&st[l.id].q!=null).length;
+  let h=a2Tabs()+`<section class="card" style="display:grid;gap:8px">
+    <p style="margin:0">دروس المستوى A2 بترتيب كتاب «İstanbul Yabancılar İçin Türkçe A2» (جامعة إسطنبول): في كل درس شرح بالعربية، وجدول، وأمثلة كثيرة مسموعة، وحوار بصوتين، وكلمات الوحدة، وتمرين.</p>
+    <div class="row" style="justify-content:space-between"><span class="muted" style="font-size:13px">أنهيت ${done} من ${A2.length} درساً</span><span class="muted" style="font-size:12.5px">الوحدات التالية تُضاف تباعاً</span></div>
+    <div class="progress"><i style="width:${done/A2.length*100}%"></i></div></section>`;
+  Object.keys(A2U).forEach(u=>{
+    const ls=A2.filter(l=>l.u===+u);
+    h+=`<div class="lvl-h"><span class="pill c">الوحدة ${u}</span><h3 class="tr" style="font-family:var(--f-tr)">${esc(A2U[u][0])}</h3><span class="muted" style="font-size:13px;margin-inline-start:auto">${esc(A2U[u][1])}</span></div><div style="display:grid;gap:8px">`;
+    ls.forEach((l,i)=>{const o=st[l.id]||{};
+      h+=`<button class="lesson-item ${o.q!=null?"done":""}" data-go="a2l" data-arg="${l.id}"><span class="n">${o.q!=null?IC.check.replace('<svg','<svg width="16" height="16"'):String.fromCharCode(65+i)}</span><div style="min-width:0"><b>${bidiTr(l.t)}</b><small>${esc(l.tt)}</small></div>${o.q!=null?`<span class="pill" style="margin-inline-start:auto">${o.q}/${l.quiz.length}</span>`:""}</button>`;});
+    h+=`</div>`;
+  });
+  el.innerHTML=h;
+  el.querySelectorAll("[data-lt]").forEach(b=>b.onclick=()=>{LV.tab=b.dataset.lt;render();});
+}
+function vA2L(el){
+  const l=A2.find(x=>x.id===cur.arg)||A2[0], idx=A2.indexOf(l), pv=A2[idx-1], nx=A2[idx+1];
+  const qz=l.quiz.map(q=>({q:q[0],ans:q[1][q[2]],opts:shuffle(q[1])}));
+  const d={r:l.dlg.r,L:l.dlg.L};
+  const letter=String.fromCharCode(65+A2.filter(x=>x.u===l.u).indexOf(l));
+  el.innerHTML=`
+  <button class="back" id="a2b">${IC.arrow} منهج A2</button>
+  <section class="card">
+    <div class="row"><span class="pill c">A2 · الوحدة ${l.u}${letter}</span><span class="muted" style="font-size:13px">${esc(l.topic)}</span></div>
+    <h1 style="font-family:var(--f-display);font-size:26px;margin-top:8px">${bidiTr(l.t)}</h1>
+    <div class="tr muted" style="text-align:right;font-size:15px">${esc(l.tt)}</div>
+    <p class="l-intro">${bidiTr(l.intro)}</p>
+  </section>
+  <section class="card"><div class="eyebrow" style="margin-bottom:8px">القاعدة</div><ul class="rules">${l.rules.map(r=>`<li>${bidiTr(r)}</li>`).join("")}</ul></section>
+  <section class="card"><div class="eyebrow" style="margin-bottom:8px">الجدول — اضغط أي كلمة تركية لتسمعها</div>${tableHTML(l.table)}</section>
+  <section class="card"><div class="row" style="justify-content:space-between"><div class="eyebrow">أمثلة (${l.ex.length}) — اضغط للاستماع</div><button class="btn sm pri" id="a2ex">${IC.spk} استمع لكل الأمثلة</button></div>
+    ${l.ex.map((e,i)=>`<div class="ex an-line" data-xi="${i}"><button class="speak" data-ax="${i}" aria-label="استمع">${IC.spk}</button><div style="min-width:0;flex:1"><div class="t">${esc(e[0])}</div><div class="a">${esc(e[1])}</div></div></div>`).join("")}
+  </section>
+  <section class="card" style="display:grid;gap:10px"><div class="row" style="justify-content:space-between"><div class="eyebrow">حوار: ${esc(l.dlg.t)}</div><button class="btn sm pri" id="a2dl">${IC.spk} شغّل الحوار</button></div>
+    <div class="dl-who"><span><i style="background:var(--cobalt)"></i>${esc(d.r.m[0])} · ${esc(d.r.m[1])}</span><span><i style="background:var(--bole)"></i>${esc(d.r.f[0])} · ${esc(d.r.f[1])}</span></div>
+    <div class="dl-chat">${d.L.map((_,i)=>dlgBubble(d,i,{tr:true})).join("")}</div>
+  </section>
+  <section class="card"><div class="eyebrow" style="margin-bottom:6px">كلمات الدرس (${l.words.length})</div><div class="word-list">${l.words.map((w,i)=>`<div class="wl"><button class="speak" data-aw="${i}" aria-label="استمع">${IC.spk}</button><span class="tr">${esc(w[0])}</span><span class="ar">${esc(w[1])}</span></div>`).join("")}</div></section>
+  <section class="card" id="qz"><div class="eyebrow">تمرين</div>
+    ${qz.map((q,qi)=>`<div class="q" data-qi="${qi}"><div class="qt">${qi+1}. ${bidiTr(q.q)}</div><div class="opts">${q.opts.map(o=>`<button class="opt ${/[؀-ۿ]/.test(o)?"":"tr-o"}" data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div></div>`).join("")}
+    <div class="row" style="margin-top:12px" id="qzEnd"></div>
+  </section>
+  <div class="row" style="justify-content:space-between">
+    ${pv?`<button class="btn ghost" data-go="a2l" data-arg="${pv.id}">الدرس السابق</button>`:"<span></span>"}
+    ${nx?`<button class="btn pri" data-go="a2l" data-arg="${nx.id}">الدرس التالي</button>`:`<button class="btn" id="a2b2">كل الدروس</button>`}
+  </div>`;
+  const back=()=>{LV.tab="a2";go("lessons");};
+  $("#a2b",el).onclick=back; const b2=$("#a2b2",el); if(b2) b2.onclick=back;
+  const seq=async(btn,items,label,mk)=>{
+    if(DL.run){dlgStop(); el.querySelectorAll(".on").forEach(x=>x.classList.remove("on")); el.querySelectorAll("#a2ex,#a2dl").forEach(b=>b.innerHTML=IC.spk+" "+b.dataset.lbl); return;}
+    const run=DL.run={}; btn.innerHTML=IC.stop+" إيقاف";
+    for(let i=0;i<items.length;i++){ if(DL.run!==run) return; mk(i); await dlgSpeak(items[i][0],items[i][1]); if(DL.run!==run) return; await sleep(450); }
+    if(DL.run!==run) return; DL.run=null; mk(-1); btn.innerHTML=IC.spk+" "+label;
+  };
+  const exB=$("#a2ex",el), dlB=$("#a2dl",el); exB.dataset.lbl="استمع لكل الأمثلة"; dlB.dataset.lbl="شغّل الحوار";
+  const markEx=i=>{el.querySelectorAll("[data-xi]").forEach(x=>x.classList.toggle("on",+x.dataset.xi===i)); const x=el.querySelector(`[data-xi="${i}"]`); if(x&&x.scrollIntoView) x.scrollIntoView({block:"nearest",behavior:"smooth"});};
+  exB.onclick=()=>seq(exB,l.ex.map(e=>[e[0],"f"]),"استمع لكل الأمثلة",markEx);
+  dlB.onclick=()=>seq(dlB,d.L.map(x=>[x[1],x[0]]),"شغّل الحوار",i=>{if(i<0) el.querySelectorAll(".bub.on").forEach(b=>b.classList.remove("on")); else dlgMark(el,i);});
+  el.addEventListener("click",e=>{
+    const ax=e.target.closest("[data-ax]"); if(ax){e.stopPropagation(); DL.run=null; dlgSpeak(l.ex[+ax.dataset.ax][0],"f"); return;}
+    const aw=e.target.closest("[data-aw]"); if(aw){e.stopPropagation(); DL.run=null; dlgSpeak(l.words[+aw.dataset.aw][0],""); return;}
+    const s=e.target.closest("[data-dl]"); if(s){e.stopPropagation(); DL.run=null; const i=+s.dataset.dl; dlgMark(el,i); dlgSpeak(d.L[i][1],d.L[i][0]); return;}
+  });
+  let answered=0,correct=0;
+  el.querySelectorAll(".q").forEach(qd=>{
+    const q=qz[+qd.dataset.qi];
+    qd.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      qd.querySelectorAll(".opt").forEach(x=>{x.disabled=true; if(x.dataset.o===q.ans) x.classList.add("ok");});
+      const ok=b.dataset.o===q.ans; if(ok){correct++;addXP(5);} else b.classList.add("no");
+      if(!/[؀-ۿ]/.test(q.ans)) dlgSpeak(q.ans,"");
+      if(++answered===qz.length){
+        const o=a2St()[l.id]||(a2St()[l.id]={}); const first=o.q==null; o.q=Math.max(o.q??0,correct); save(); if(first) addXP(30);
+        const n=qz.length;
+        $("#qzEnd",el).innerHTML=`<div class="feedback ${correct>=n-1?"ok":"no"}" style="flex:1">${correct}/${n} · ${correct===n?"ممتاز! أتقنت هذا الدرس.":correct>=n-2?"جيد جداً، راجع السؤال الخاطئ.":"لا بأس، اقرأ القاعدة والأمثلة مرة أخرى ثم أعد التمرين."}${first?" +30 نقطة لإكمال الدرس.":""}</div><button class="btn sm" id="retry">أعد التمرين</button>`;
+        $("#retry",el).onclick=()=>{const y=window.scrollY; render(); window.scrollTo(0,y);};
+      }
+    });
   });
 }
 

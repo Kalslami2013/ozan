@@ -2272,6 +2272,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-go]"); if(
 $("#brand").onclick=()=>go("home"); $("#setBtn").onclick=()=>go("settings"); $("#srchBtn").onclick=()=>go("search");
 
 function render(){
+  if(typeof MK!=="undefined"&&MK.run&&!(cur.view==="vatan"&&VZS.mock)) mkStop();
   navRender(); hdr();
   const m=$("#main");
   const v={home:vHome,lessons:vLessons,lesson:vLesson,unit:vUnit,vocab:vVocab,practice:vPractice,tutor:vTutor,dialogs:vDialogs,dialog:vDialog,stories:vStories,story:vStory,grows:vGrows,grow:vGrow,a2l:vA2L,tools:vTools,settings:vSettings,vatan:vVatan,search:vSearch}[cur.view]||vHome;
@@ -2804,6 +2805,7 @@ function vzItems(cat){
 function vzAll(){return ["p","m","s","g","r"].flatMap(vzItems);}
 function vzKnown(){return S.vknown||(S.vknown={});}
 function vVatan(el){
+  if(VZS.mock) return vzMockView(el);
   if(VZS.quiz) return vzQuiz(el);
   const items=["how","anthem"].includes(VZS.cat)?[]:vzItems(VZS.cat);
   const kn=vzKnown(), all=vzAll(), done=all.filter(x=>kn[x[0]]).length;
@@ -2871,7 +2873,7 @@ function vVatan(el){
   <section class="card" style="display:grid;gap:8px">
     <div class="row" style="justify-content:space-between"><span style="font-weight:600">حفظت ${done} من ${all.length} سؤالاً</span><span class="muted" style="font-size:12.5px">محدّث حتى ${VZ_ASOF}</span></div>
     <div class="progress"><i style="width:${all.length?done/all.length*100:0}%"></i></div>
-    <div class="row"><button class="btn sm pri" id="vzQuiz">${IC.target} اختبر نفسك</button><button class="btn sm" id="vzMock">${IC.chat} مقابلة تجريبية مع أوزان</button></div>
+    <div class="row"><button class="btn sm pri" id="vzQuiz">${IC.target} اختبر نفسك</button><button class="btn sm pri" id="vzSim">${IC.mic} محاكاة مقابلة كاملة بالصوت</button><button class="btn sm" id="vzMock">${IC.chat} مقابلة تجريبية مع أوزان</button></div>
   </section>
   <div class="cats">${VZ_CATS.map(([k,l])=>`<button class="cat" aria-pressed="${VZS.cat===k}" data-vc="${k}">${l}</button>`).join("")}</div>
   ${items.length&&VZS.cat!=="x"?`<label class="row" style="gap:6px;font-size:13.5px"><input type="checkbox" id="vzHide" ${VZS.hide?"checked":""}> أخفِ الأجوبة لأختبر نفسي</label>`:""}
@@ -2881,6 +2883,7 @@ function vVatan(el){
   const h=$("#vzHide",el); if(h) h.onchange=e=>{VZS.hide=e.target.checked;render();};
   el.querySelectorAll("[data-show]").forEach(b=>b.onclick=()=>{const a=el.querySelector(`[data-reveal="${b.dataset.show}"]`); a&&a.classList.remove("hid"); b.remove();});
   $("#vzQuiz",el).onclick=()=>{const pool=["how","anthem","x"].includes(VZS.cat)?vzAll():vzItems(VZS.cat); VZS.quiz={list:shuffle(pool).slice(0,12),i:0,show:false,ok:0}; render();};
+  $("#vzSim",el).onclick=()=>{VZS.mock=true;MK.st=null;render();window.scrollTo(0,0);};
   $("#vzMock",el).onclick=()=>{T.mode="scene";T.scene="vatandaslik";go("tutor");};
   const f=$("#vzForm",el); if(f) f.onclick=()=>{VZS.form=!VZS.form;render();};
   el.querySelectorAll(".vz-form input,.vz-form select").forEach(inp=>inp.onchange=()=>{S.vprof=S.vprof||{}; S.vprof[inp.id.slice(3)]=inp.value.trim(); save(); const y=window.scrollY; render(); window.scrollTo(0,y);});
@@ -2915,6 +2918,149 @@ function vzQuiz(el){
   const y=$("#vqY",el); if(y) y.onclick=()=>{kn[id]=1;Q.ok++;addXP(4);save();Q.i++;Q.show=false;render();};
   const n=$("#vqN",el); if(n) n.onclick=()=>{delete kn[id];save();Q.i++;Q.show=false;render();};
 }
+
+/* ---- full interview simulation: two committee voices (k = chair, man; f = member, woman), recorded once; no AI, no key ---- */
+// [voice, Turkish, Arabic, seconds to answer (0 = no answer), model answer, its Arabic]
+const MK_OPEN=[
+["k","Merhaba, hoş geldiniz. Buyurun, oturun lütfen.","مرحباً، أهلاً بك. تفضّل، اجلس من فضلك.",6,"Merhaba, teşekkür ederim.","مرحباً، شكراً لكم."],
+["k","Ben komisyon başkanıyım, arkadaşım da komisyon üyesi. Size Türkçe birkaç soru soracağız. Hazır mısınız?","أنا رئيس اللجنة، وزميلتي عضو في اللجنة. سنسألك بعض الأسئلة بالتركية. هل أنت جاهز؟",6,"Evet, hazırım.","نعم، أنا جاهز."],
+["f","Kimliğinizi ve ikamet izninizi görebilir miyim?","هل يمكنني أن أرى هويتك وإقامتك؟",6,"Tabii, buyurun.","طبعاً، تفضّلي."],
+["f","Teşekkür ederim. Önce sizi biraz tanıyalım.","شكراً. لنتعرّف إليك قليلاً أولاً.",0]];
+const MK_T_M=["k","Peki. Şimdi biraz da Türkiye'deki hayatınızı konuşalım.","حسناً. لنتحدث الآن قليلاً عن حياتك في تركيا.",0];
+const MK_T_S=["f","Şimdi Türkiye hakkında birkaç genel soru soracağım.","سأسألك الآن بعض الأسئلة العامة عن تركيا.",0];
+const MK_DAY=["k","Bize bir gününüzü kısaca anlatır mısınız? Sabah kalktıktan sonra neler yapıyorsunuz?","هل تحكي لنا باختصار عن يومك؟ ماذا تفعل بعد أن تستيقظ صباحاً؟",45,"Sabah yedide kalkıyorum. Kahvaltı yapıyorum, sonra işe gidiyorum. Akşam eve dönüyorum ve ailemle vakit geçiriyorum.","أستيقظ في السابعة صباحاً. أتناول الفطور ثم أذهب إلى العمل. وفي المساء أعود إلى البيت وأقضي الوقت مع عائلتي."];
+const MK_ANTHEM=["k","İstiklal Marşı'nın ilk iki kıtasını okuyabilir misiniz?","هل تستطيع أن تقرأ المقطعين الأولين من النشيد الوطني؟",60];
+const MK_CLOSE=[
+["k","Son olarak eklemek istediğiniz bir şey var mı?","أخيراً، هل تريد أن تضيف شيئاً؟",12,"Hayır, teşekkür ederim. Bu fırsat için çok teşekkür ederim.","لا، شكراً. أشكركم كثيراً على هذه الفرصة."],
+["k","Biz de teşekkür ederiz. Mülakatımız bitti. Başvurunuzun sonucu size bildirilecek. İyi günler.","ونحن نشكرك. انتهت المقابلة. ستُبلَّغ بنتيجة طلبك. يوماً سعيداً.",6,"Teşekkür ederim, iyi günler.","شكراً لكم، يوماً سعيداً."]];
+const MK_ACK={k:["Tamam.","Peki.","Anladım.","Güzel."],f:["Tamam.","Peki.","Teşekkürler.","Anladım."]};
+const MK_REP={k:"Tabii, tekrar ediyorum.",f:"Tabii, tekrar ediyorum."};
+const MK_VOICE={p:"f",m:"k",s:"f",g:"k",r:"f"};
+const MK_PERS=["p1","p2","p3","p4","p5","p6","p7","p8","p10","p11","p9","p12","p14","p13"], MK_PERS_S=["p1","p2","p5","p8","p10","p9","p13"];
+const MK_MOT=["m9","m1","m3","m4","m6","m7","m8","m13","m11","m10","m2"], MK_MOT_S=["m1","m6","m11","m10"];
+const MK={run:null,st:null,full:true,model:false};
+const mkTok=s=>normKey(s).split(" ").filter(w=>w.length>2);
+const MK_QW={ne:"ne",nedir:"ne",neden:"neden",niçin:"neden",niye:"neden",nerede:"nerede",neresi:"nerede",neresidir:"nerede",nereye:"nereye",nereden:"nereden",nerelisiniz:"nereli",kaç:"kaç",kim:"kim",kimdir:"kim",nasıl:"nasıl",hangi:"hangi",hangisidir:"hangi",zaman:"zaman",mı:"mi",mi:"mi",mu:"mi",mü:"mi",musunuz:"mi",misiniz:"mi",mısınız:"mi",müsünüz:"mi"};
+function mkSim(a,b){const ta=normKey(a).split(" "),tb=normKey(b).split(" ");const qa=new Set(ta.map(w=>MK_QW[w]).filter(Boolean)),qb=new Set(tb.map(w=>MK_QW[w]).filter(Boolean));if(qa.size!==qb.size||[...qa].some(w=>!qb.has(w)))return 0;const A=new Set(ta.filter(w=>w.length>2&&!MK_QW[w])),B=new Set(tb.filter(w=>w.length>2&&!MK_QW[w]));if(!A.size||!B.size)return 0;let n=0;A.forEach(w=>{if(B.has(w))n++;});return n/Math.max(A.size,B.size);}
+function mkWait(sec){return sec>=40?sec:Math.max(sec,8);}
+/* builds the whole interview in order; personal answers come from «بياناتي», and from the private story file when it has the same question */
+function mkBuild(full){
+  const P=S.vprof||{}, my=(MY.s&&MY.s.QA)||[], used=new Set(), L=[];
+  const fromMy=(q,item)=>{let bi=-1,bs=0;my.forEach((x,i)=>{if(used.has(i))return;const s=mkSim(q,x[0]);if(s>bs){bs=s;bi=i;}});if(bi>=0&&bs>=.5){used.add(bi);const x=my[bi];item.a=x[2];item.aa=x[3];item.my=1;}return item;};
+  const add=(v,q,qa,sec,a,aa,c)=>L.push({v,q,qa,sec,a:a||"",aa:aa||"",c:c||""});
+  MK_OPEN.forEach(x=>add(...x,"o"));
+  (full?MK_PERS:MK_PERS_S).forEach(id=>{const x=VZ_P.find(y=>y[0]===id); if(!x) return; if(id==="p6"&&P.evli==="bekar") return;
+    L.push(fromMy(x[1],{v:"f",q:x[1],qa:x[2],sec:10,a:x[3](P),aa:x[4](P),c:"p"}));});
+  my.forEach((x,i)=>{if(!used.has(i)&&full) L.push({v:"f",q:x[0],qa:x[1],sec:12,a:x[2],aa:x[3],c:"p",my:1,own:1});});
+  add(...MK_T_M,"o");
+  (full?MK_MOT:MK_MOT_S).forEach(id=>{const x=VZ.find(y=>y[0]===id); if(x) L.push(fromMy(x[2],{v:"k",q:x[2],qa:x[3],sec:14,a:x[4],aa:x[5],c:"m"}));});
+  add(...MK_DAY,"d");
+  add(...MK_T_S,"o");
+  const pick=(c,n,keep)=>{const a=VZ.filter(y=>y[1]===c&&y[2]&&!keep.includes(y[0]));return keep.map(k=>VZ.find(y=>y[0]===k)).concat(shuffle(a).slice(0,n-keep.length));};
+  pick("s",full?5:3,["s2"]).concat(pick("g",full?3:2,["g1"]),pick("r",full?4:2,["r1"])).forEach(x=>L.push({v:MK_VOICE[x[1]],q:x[2],qa:x[3],sec:10,a:x[4],aa:x[5],c:x[1],tip:x[6]}));
+  if(full) L.push({v:"k",q:MK_ANTHEM[1],qa:MK_ANTHEM[2],sec:MK_ANTHEM[3],a:ANTHEM.slice(0,8).map(l=>l[0]).join(" "),aa:"المقطعان الأولان من النشيد الوطني",c:"an"});
+  MK_CLOSE.forEach(x=>add(...x,"o"));
+  return L.map(x=>Object.assign(x,{heard:"",said:false}));
+}
+async function mkSay(it){ // committee voice: recorded clip, or the line from the private story file
+  if(it.own&&MY.aud["f|"+normKey(it.q)]) return dlgSpeak(it.q,"f");
+  return dlgSpeak(it.q,it.v);
+}
+async function mkModel(it){
+  if(!it.a||/[…/]/.test(it.a)) return;
+  if(it.c==="an") return speakSeq(ANTHEM.slice(0,8).map(l=>l[0]));
+  return dlgSpeak(it.a,"m");
+}
+/* the answer window: listens with the phone's own speech recognition when it can (free, no key), otherwise counts down */
+function mkListen(it,run){
+  return new Promise(res=>{
+    const total=mkWait(it.sec)*1000, t0=Date.now(); let done=false, sr=null, quiet=null;
+    const fin=()=>{if(done)return;done=true;clearInterval(tick);clearTimeout(quiet);try{sr&&sr.stop();}catch(e){}MK.skip=null;res();};
+    MK.skip=fin;
+    const tick=setInterval(()=>{if(MK.run!==run)return fin();const left=Math.max(0,total-(Date.now()-t0));const b=document.getElementById("mkBar");if(b)b.style.width=(left/total*100)+"%";const s=document.getElementById("mkLeft");if(s)s.textContent=Math.ceil(left/1000);if(!left)fin();},200);
+    if(!IN_CLAUDE&&SRAPI&&MK.mic!==false){
+      try{sr=new SRAPI();sr.lang="tr-TR";sr.interimResults=true;sr.continuous=true;
+        sr.onresult=e=>{let t="";for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;it.heard=t.trim();it.said=!!it.heard;const h=document.getElementById("mkHeard");if(h)h.textContent=it.heard;clearTimeout(quiet);quiet=setTimeout(fin,it.c==="an"||it.c==="d"?3500:2200);};
+        sr.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){MK.mic=false;toast("اسمح بالميكروفون لتسمع اللجنة جوابك. المقابلة تكمل بالوقت.",4000);}};
+        sr.onend=()=>{sr=null;};sr.start();
+      }catch(e){sr=null;}
+    }
+  });
+}
+async function mkRun(){
+  const st=MK.st, run=MK.run={};
+  while(st.i<st.L.length){
+    const it=st.L[st.i]; st.phase="q"; mkDraw();
+    await sleep(500); if(MK.run!==run) return;
+    await mkSay(it); if(MK.run!==run) return;
+    if(it.sec){
+      st.phase="a"; mkDraw(); await mkListen(it,run); if(MK.run!==run) return;
+      if(st.rep){st.rep=false; st.phase="q"; mkDraw(); await dlgSpeak(MK_REP[it.v],it.v); if(MK.run!==run) return; continue;}
+      if(MK.model&&it.a){st.phase="m"; mkDraw(); await mkModel(it); if(MK.run!==run) return; await sleep(500);}
+      const nx=st.L[st.i+1];
+      if(it.c!=="o"&&nx&&nx.c!=="o"&&Math.random()<.45){const ack=MK_ACK[nx.v]; await dlgSpeak(ack[Math.floor(Math.random()*ack.length)],nx.v); if(MK.run!==run) return;}
+    }
+    st.i++;
+  }
+  MK.run=null; st.phase="end"; addXP(20); toast("+20 نقاط · أنهيت مقابلة كاملة"); mkDraw();
+}
+function mkStop(){MK.run=null; if(MK.skip)MK.skip(); dlgStop();}
+function vzMockView(el){
+  const st=MK.st;
+  if(!st){
+    const P=S.vprof||{}, mine=!!(MY.s&&MY.s.QA&&MY.s.QA.length), mic=!IN_CLAUDE&&!!SRAPI;
+    el.innerHTML=`<div class="row" style="justify-content:space-between"><button class="back" id="mkX">${IC.arrow} مقابلة الجنسية</button></div>
+    <section class="card" style="display:grid;gap:10px">
+      <h1 class="sec-title" style="font-size:22px">محاكاة المقابلة الكاملة</h1>
+      <p style="margin:0">مقابلة متصلة من أولها إلى آخرها كما تجري في لجنة الجنسية: رئيس اللجنة (رجل) وعضوة اللجنة (امرأة) يسألانك بالترتيب: الاستقبال، ثم أسئلتك الشخصية، ثم حياتك في تركيا، ثم أن تحكي عن يومك، ثم أسئلة عامة عن تركيا${MK.full?"، ثم النشيد الوطني":""}، ثم الختام.</p>
+      <ul class="rules" style="margin:0"><li>تسمع السؤال، ثم ${mic?"تجيب بصوتك والميكروفون يسمعك، وحين تسكت ينتقل السؤال التالي":"تجيب بصوت عالٍ والوقت يعدّ، أو اضغط «أجبت»"}.</li><li>لم تفهم؟ اضغط «أعد السؤال»، كما تطلب في المقابلة الحقيقية.</li><li>في النهاية ترى كل الأسئلة${mic?" وما قلته":""} والأجوبة النموذجية لتراجعها.</li></ul>
+      <p class="muted" style="margin:0;font-size:13px">${P.ad?"أجوبتك الشخصية مأخوذة من «بياناتي».":"اكتب «بياناتي» في «أسئلة شخصية» لتصبح الأجوبة النموذجية باسمك."}${mine?" وأسئلة ملف قصتك داخلة في المقابلة بأجوبتك.":""} كل شيء يعمل من هاتفك، بلا مفتاح ولا ذكاء اصطناعي.</p>
+      ${IN_CLAUDE?`<p class="muted" style="margin:0;font-size:13px">داخل Claude لا يعمل الميكروفون، فالمقابلة تعدّ الوقت. في نسخة أوزان على الهاتف يسمعك الميكروفون.</p>`:""}
+      <div class="tabs-s"><button aria-pressed="${MK.full}" data-mkf="1">كاملة (نحو 20 دقيقة)</button><button aria-pressed="${!MK.full}" data-mkf="0">قصيرة (نحو 8 دقائق)</button></div>
+      <label class="row" style="gap:8px;font-size:13.5px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="mkModel" style="margin-top:3px;flex:none" ${MK.model?"checked":""}> أسمعني الجواب النموذجي بعد كل سؤال (للتدريب، لا يحدث في المقابلة الحقيقية)</label>
+      <button class="btn pri" id="mkGo" style="justify-self:start">${IC.mic} ابدأ المقابلة</button>
+    </section>`;
+    $("#mkX",el).onclick=()=>{VZS.mock=false;render();};
+    el.querySelectorAll("[data-mkf]").forEach(b=>b.onclick=()=>{MK.full=b.dataset.mkf==="1";render();});
+    $("#mkModel",el).onchange=e=>{MK.model=e.target.checked;};
+    $("#mkGo",el).onclick=()=>{unlockAudio(); MK.mic=undefined; MK.st={L:mkBuild(MK.full),i:0,phase:"q"}; render(); mkRun();};
+    return;
+  }
+  if(st.phase==="end"){
+    const asked=st.L.filter(x=>x.sec), know=asked.filter(x=>"sgr".includes(x.c)&&x.heard);
+    const ok=know.filter(x=>{const key=mkTok(x.a).filter(w=>/\d/.test(w)||w.length>4);if(!key.length)return false;const h=normKey(x.heard);return key.filter(w=>h.includes(w)).length/key.length>=.5;}).length;
+    el.innerHTML=`<section class="card" style="text-align:center;display:grid;gap:8px;justify-items:center;padding:22px 16px">
+      <div class="eyebrow">انتهت المقابلة</div><div style="font-size:40px">🎉</div>
+      <p style="margin:0">أجبت عن ${asked.length} سؤالاً من أول المقابلة إلى آخرها.${know.length?` الأسئلة العامة التي سمعها الميكروفون: ${ok} من ${know.length} تبدو صحيحة (تقييم تقريبي).`:""}</p>
+      <div class="row" style="justify-content:center"><button class="btn pri" id="mkAgain">مقابلة جديدة</button><button class="btn" id="mkBack">عودة</button></div></section>
+    <section class="card" style="display:grid;gap:4px"><div class="eyebrow">راجع الأسئلة والأجوبة</div>
+    ${asked.map((x,i)=>`<div class="vz-q" style="border-top:1px solid var(--line);padding-top:10px">
+      <div class="vz-row"><button class="speak" data-mkq="${st.L.indexOf(x)}" aria-label="استمع للسؤال">${IC.spk}</button><div style="min-width:0;flex:1"><div class="t tr" dir="ltr">${i+1}. ${esc(x.q)}</div><div class="a">${esc(x.qa)}</div></div></div>
+      ${x.heard?`<div class="muted tr" dir="ltr" style="font-size:13.5px;margin:4px 0">🎤 ${esc(x.heard)}</div>`:""}
+      ${x.a?`<div class="vz-ans"><div class="vz-row"><button class="speak" data-mka="${st.L.indexOf(x)}" aria-label="استمع للجواب">${IC.spk}</button><div style="min-width:0;flex:1"><div class="t tr vz-ta" dir="ltr">${esc(x.c==="an"?ANTHEM[0][0]+" …":x.a)}</div><div class="a">${esc(x.aa)}</div></div></div></div>`:""}
+    </div>`).join("")}</section>`;
+    $("#mkAgain",el).onclick=()=>{MK.st=null;render();};
+    $("#mkBack",el).onclick=()=>{MK.st=null;VZS.mock=false;render();};
+    el.querySelectorAll("[data-mkq]").forEach(b=>b.onclick=()=>mkSay(st.L[+b.dataset.mkq]));
+    el.querySelectorAll("[data-mka]").forEach(b=>b.onclick=()=>mkModel(st.L[+b.dataset.mka]));
+    return;
+  }
+  const it=st.L[st.i], n=st.L.length, who=it.v==="k"?["👨‍💼","رئيس اللجنة"]:["👩‍💼","عضوة اللجنة"];
+  el.innerHTML=`<div class="row" style="justify-content:space-between"><button class="back" id="mkEnd">${IC.stop} أنهِ المقابلة</button><span class="muted" style="font-size:13px">${st.i+1} / ${n}</span></div>
+  <div class="progress"><i style="width:${st.i/n*100}%"></i></div>
+  <section class="card" style="display:grid;gap:12px;text-align:center;padding:22px 16px">
+    <div style="font-size:44px" aria-hidden="true">${who[0]}</div><div class="eyebrow">${who[1]}${st.phase==="q"?" يتكلم…":""}</div>
+    <div class="tr" dir="ltr" style="font-size:20px;font-weight:600">${esc(it.q)}</div>
+    <div class="muted">${esc(it.qa)}</div>
+    ${st.phase==="a"?`<div style="display:grid;gap:6px"><div class="eyebrow" style="color:var(--turq)">🎤 دورك: أجب بالتركية · <span id="mkLeft"></span></div><div class="progress"><i id="mkBar" style="width:100%;transition:width .2s linear"></i></div><div id="mkHeard" class="tr" dir="ltr" style="min-height:22px;font-size:15px">${esc(it.heard)}</div></div>
+      <div class="row" style="justify-content:center"><button class="btn" id="mkRep">أعد السؤال</button><button class="btn pri" id="mkNext">أجبت ←</button></div>`:""}
+    ${st.phase==="m"?`<div class="vz-ans" style="text-align:right"><div class="t tr vz-ta" dir="ltr">${esc(it.c==="an"?ANTHEM[0][0]+" …":it.a)}</div><div class="a">${esc(it.aa)}</div></div>`:""}
+  </section>`;
+  $("#mkEnd",el).onclick=()=>{mkStop(); st.L=st.L.slice(0,st.i+1); st.phase="end"; render();};
+  const nx=$("#mkNext",el); if(nx) nx.onclick=()=>{MK.skip&&MK.skip();};
+  const rp=$("#mkRep",el); if(rp) rp.onclick=()=>{st.rep=true; MK.skip&&MK.skip();};
+}
+function mkDraw(){if(cur.view==="vatan"&&VZS.mock) render(); else mkStop();}
 
 const DLGS=[
 {id:"kafe",em:"☕",lvl:"A1",t:"في المقهى",tt:"Kafede",d:"تطلب شاياً وبوغاتشا وتدفع الحساب",r:{m:["Müşteri","الزبون"],f:["Garson","النادلة"]},L:[

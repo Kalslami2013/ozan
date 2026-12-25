@@ -2941,26 +2941,35 @@ const MK_MOT=["m9","m1","m3","m4","m6","m7","m8","m13","m11","m10","m2"], MK_MOT
 const MK={run:null,st:null,full:true,model:false};
 const mkTok=s=>normKey(s).split(" ").filter(w=>w.length>2);
 const MK_QW={ne:"ne",nedir:"ne",neden:"neden",niçin:"neden",niye:"neden",nerede:"nerede",neresi:"nerede",neresidir:"nerede",nereye:"nereye",nereden:"nereden",nerelisiniz:"nereli",kaç:"kaç",kim:"kim",kimdir:"kim",nasıl:"nasıl",hangi:"hangi",hangisidir:"hangi",zaman:"zaman",mı:"mi",mi:"mi",mu:"mi",mü:"mi",musunuz:"mi",misiniz:"mi",mısınız:"mi",müsünüz:"mi"};
-function mkSim(a,b){const ta=normKey(a).split(" "),tb=normKey(b).split(" ");const qa=new Set(ta.map(w=>MK_QW[w]).filter(Boolean)),qb=new Set(tb.map(w=>MK_QW[w]).filter(Boolean));if(qa.size!==qb.size||[...qa].some(w=>!qb.has(w)))return 0;const A=new Set(ta.filter(w=>w.length>2&&!MK_QW[w])),B=new Set(tb.filter(w=>w.length>2&&!MK_QW[w]));if(!A.size||!B.size)return 0;let n=0;A.forEach(w=>{if(B.has(w))n++;});return n/Math.max(A.size,B.size);}
+function mkSim(a,b){if(normKey(a)===normKey(b))return 1;const ta=normKey(a).split(" "),tb=normKey(b).split(" ");const qa=new Set(ta.map(w=>MK_QW[w]).filter(Boolean)),qb=new Set(tb.map(w=>MK_QW[w]).filter(Boolean));if(qa.size!==qb.size||[...qa].some(w=>!qb.has(w)))return 0;const A=new Set(ta.filter(w=>w.length>2&&!MK_QW[w])),B=new Set(tb.filter(w=>w.length>2&&!MK_QW[w]));if(!A.size||!B.size)return 0;let n=0;A.forEach(w=>{if(B.has(w))n++;});return n/Math.max(A.size,B.size);}
 function mkWait(sec){return sec>=40?sec:Math.max(sec,8);}
 /* builds the whole interview in order; personal answers come from «بياناتي», and from the private story file when it has the same question */
+/* topic of a question, so one question from the story file and one built-in question about the same thing never both appear */
+const MK_TOPIC=[["p1",/^(adınız|isminiz|adınız soyadınız)\b/],["p2",/nereli|hangi ülke|uyruğ/],["p3",/doğdu|doğum yeri/],["p4",/yaşında|kaç yaş/],["p5",/medeni|evli mi|bekar|bekâr/],["p6",/eşinizin|eşiniz/],["p7",/çocu/],["p8",/oturuyor|adresiniz|nerede yaşıyor|ikamet ediyor/],["p9",/iş yapıyor|mesleğiniz|nerede çalışıyor|ne işle/],["p10",/ne zaman(dan)? .*(geldiniz|türkiye)|kaç yıl|ne kadar zamandır|zamandan beri/],["p11",/neden türkiye|niçin türkiye|niye türkiye|türkiyeyi seçtiniz/],["p12",/geçim|kazan|geliriniz|maaş/],["p14",/eğitim|mezun|okudunuz|diploma/],["m9",/türkçeyi (nasıl|nerede)|türkçe(yi)? öğren/],["p13",/türkçe biliyor|türkçe konuş/],["m2",/vatandaş olduktan sonra/],["m1",/vatandaş(ı|lığı)? (olmak|almak)|vatandaşlık istiyor|neden vatandaş/],["m3",/ayrıl/],["m4",/en çok ne|neyi seviyor/],["m5",/yemek/],["m6",/arkadaş/],["m7",/komşu/],["m8",/şehir/],["m10",/asker/],["m11",/sabıka|dava|suç|ceza/],["m12",/kültür|gelenek/],["m13",/sigorta|vergi/],["m14",/haber/]];
+function mkTopic(q){const k=normKey(q);for(const [id,re] of MK_TOPIC) if(re.test(k)) return id; return "";}
 function mkBuild(full){
   const P=S.vprof||{}, my=(MY.s&&MY.s.QA)||[], used=new Set(), L=[];
-  const fromMy=(q,item)=>{let bi=-1,bs=0;my.forEach((x,i)=>{if(used.has(i))return;const s=mkSim(q,x[0]);if(s>bs){bs=s;bi=i;}});if(bi>=0&&bs>=.5){used.add(bi);const x=my[bi];item.a=x[2];item.aa=x[3];item.my=1;}return item;};
+  const mine=my.map((x,i)=>({x,i,t:mkTopic(x[0])}));
+  const own=m=>{used.add(m.i);return {v:"f",q:m.x[0],qa:m.x[1],sec:12,a:m.x[2],aa:m.x[3],my:1,own:1};};
+  // the built-in question, or the story file's question on the same topic (with its own answer and voice)
+  const slot=(id,gen)=>{const m=mine.find(m=>!used.has(m.i)&&(m.t===id||mkSim(m.x[0],gen.q)>=.75)); return m?Object.assign(own(m),{c:gen.c,sec:gen.sec}):gen;};
   const add=(v,q,qa,sec,a,aa,c)=>L.push({v,q,qa,sec,a:a||"",aa:aa||"",c:c||""});
   MK_OPEN.forEach(x=>add(...x,"o"));
-  (full?MK_PERS:MK_PERS_S).forEach(id=>{const x=VZ_P.find(y=>y[0]===id); if(!x) return; if(id==="p6"&&P.evli==="bekar") return;
-    L.push(fromMy(x[1],{v:"f",q:x[1],qa:x[2],sec:10,a:x[3](P),aa:x[4](P),c:"p"}));});
-  my.forEach((x,i)=>{if(!used.has(i)&&full) L.push({v:"f",q:x[0],qa:x[1],sec:12,a:x[2],aa:x[3],c:"p",my:1,own:1});});
+  (full?MK_PERS:MK_PERS_S).forEach(id=>{const x=VZ_P.find(y=>y[0]===id); if(!x) return; if(id==="p6"&&P.evli==="bekar"&&!mine.some(m=>m.t==="p6")) return;
+    L.push(slot(id,{v:"f",q:x[1],qa:x[2],sec:10,a:x[3](P),aa:x[4](P),c:"p"}));});
+  const isMot=t=>t&&t[0]==="m", knows=m=>VZ.some(y=>"sgr".includes(y[1])&&y[2]&&mkSim(m.x[0],y[2])>=.75);
+  if(full) mine.forEach(m=>{if(!used.has(m.i)&&!isMot(m.t)&&!knows(m)) L.push(Object.assign(own(m),{c:"p"}));});
   add(...MK_T_M,"o");
-  (full?MK_MOT:MK_MOT_S).forEach(id=>{const x=VZ.find(y=>y[0]===id); if(x) L.push(fromMy(x[2],{v:"k",q:x[2],qa:x[3],sec:14,a:x[4],aa:x[5],c:"m"}));});
+  (full?MK_MOT:MK_MOT_S).forEach(id=>{const x=VZ.find(y=>y[0]===id); if(x) L.push(slot(id,{v:"k",q:x[2],qa:x[3],sec:14,a:x[4],aa:x[5],c:"m"}));});
+  if(full) mine.forEach(m=>{if(!used.has(m.i)&&isMot(m.t)) L.push(Object.assign(own(m),{c:"m",sec:14}));});
   add(...MK_DAY,"d");
   add(...MK_T_S,"o");
   const pick=(c,n,keep)=>{const a=VZ.filter(y=>y[1]===c&&y[2]&&!keep.includes(y[0]));return keep.map(k=>VZ.find(y=>y[0]===k)).concat(shuffle(a).slice(0,n-keep.length));};
   pick("s",full?5:3,["s2"]).concat(pick("g",full?3:2,["g1"]),pick("r",full?4:2,["r1"])).forEach(x=>L.push({v:MK_VOICE[x[1]],q:x[2],qa:x[3],sec:10,a:x[4],aa:x[5],c:x[1],tip:x[6]}));
   if(full) L.push({v:"k",q:MK_ANTHEM[1],qa:MK_ANTHEM[2],sec:MK_ANTHEM[3],a:ANTHEM.slice(0,8).map(l=>l[0]).join(" "),aa:"المقطعان الأولان من النشيد الوطني",c:"an"});
   MK_CLOSE.forEach(x=>add(...x,"o"));
-  return L.map(x=>Object.assign(x,{heard:"",said:false}));
+  // last guard: never the same question twice
+  const seen=new Set(); return L.filter(x=>{if(!x.sec) return true; const k=normKey(x.q); if(seen.has(k)) return false; seen.add(k); return true;}).map(x=>Object.assign(x,{heard:"",said:false}));
 }
 async function mkSay(it){ // committee voice: recorded clip, or the line from the private story file
   if(it.own&&MY.aud["f|"+normKey(it.q)]) return dlgSpeak(it.q,"f");

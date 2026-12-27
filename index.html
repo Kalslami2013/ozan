@@ -2786,11 +2786,11 @@ const VZ_P=[
 ["p4","Kaç yaşındasınız?","كم عمرك؟",p=>`${p.yas?cap(trNum(+p.yas)):"…"} yaşındayım.`,p=>`عمري ${p.yas||"…"} سنة.`],
 ["p5","Medeni haliniz nedir?","ما حالتك الاجتماعية؟",p=>p.evli==="evli"?"Evliyim.":p.evli==="bekar"?"Bekârım.":"Evliyim / Bekârım.",p=>p.evli==="evli"?"متزوج.":p.evli==="bekar"?"أعزب.":"متزوج / أعزب."],
 ["p6","Eşinizin adı ne?","ما اسم زوجتك؟",p=>`Eşimin adı ${p.es||"…"}.`,p=>`اسم زوجتي ${p.es||"…"}.`],
-["p7","Çocuğunuz var mı?","هل لديك أطفال؟",p=>+p.cocuk>0?`Evet, ${trNum(+p.cocuk)} çocuğum var.`:p.cocuk==="0"?"Hayır, çocuğum yok.":"Evet, … çocuğum var.",p=>+p.cocuk>0?`نعم، لدي ${p.cocuk} أطفال.`:p.cocuk==="0"?"لا، ليس لدي أطفال.":"نعم، لدي … أطفال."],
+["p7","Çocuğunuz var mı?","هل لديك أطفال؟",p=>p.cocukTr||(+p.cocuk>0?`Evet, ${trNum(+p.cocuk)} çocuğum var.`:p.cocuk==="0"?"Hayır, çocuğum yok.":"Evet, … çocuğum var."),p=>p.cocukAr||(+p.cocuk>0?`نعم، لدي ${p.cocuk} أطفال.`:p.cocuk==="0"?"لا، ليس لدي أطفال.":"نعم، لدي … أطفال.")],
 ["p8","Nerede oturuyorsunuz?","أين تسكن؟",p=>`${p.il?inflect(cap(p.il),"loc",{proper:true}):"…"}, ${p.ilce?cap(p.ilce):"…"} ilçesinde oturuyorum.`,p=>`أسكن في ${p.il||"…"}، في منطقة ${p.ilce||"…"}.`],
 ["p9","Ne iş yapıyorsunuz?","ما عملك؟",p=>`${p.meslek?cap(p.meslek):"…"} olarak çalışıyorum.`,p=>`أعمل ${p.meslekAr||p.meslek||"…"}.`],
 ["p10","Ne zamandan beri Türkiye'desiniz?","منذ متى وأنت في تركيا؟",p=>`${p.yil?cap(trNum(+p.yil)):"…"} yıldır Türkiye'deyim.`,p=>`أنا في تركيا منذ ${p.yil||"…"} سنوات.`],
-["p11","Neden Türkiye'ye geldiniz?","لماذا جئت إلى تركيا؟",p=>({is:"İş için geldim.",egitim:"Eğitim için geldim.",aile:"Ailemle birlikte yaşamak için geldim.",guven:"Güvenli bir hayat için geldim."})[p.neden]||"… için geldim.",p=>({is:"جئت من أجل العمل.",egitim:"جئت من أجل الدراسة.",aile:"جئت لأعيش مع عائلتي.",guven:"جئت من أجل حياة آمنة."})[p.neden]||"جئت من أجل …"],
+["p11","Neden Türkiye'ye geldiniz?","لماذا جئت إلى تركيا؟",p=>p.nedenTr||(({is:"İş için geldim.",egitim:"Eğitim için geldim.",aile:"Ailemle birlikte yaşamak için geldim.",guven:"Güvenli bir hayat için geldim."})[p.neden]||"… için geldim."),p=>p.nedenAr||(({is:"جئت من أجل العمل.",egitim:"جئت من أجل الدراسة.",aile:"جئت لأعيش مع عائلتي.",guven:"جئت من أجل حياة آمنة."})[p.neden]||"جئت من أجل …")],
 ["p12","Geçiminizi nasıl sağlıyorsunuz?","كيف تؤمّن معيشتك؟",p=>"Çalışarak geçimimi sağlıyorum. Düzenli bir gelirim var.",p=>"أعمل وأؤمّن معيشتي بنفسي، ولدي دخل منتظم."],
 ["p13","Türkçe biliyor musunuz?","هل تعرف التركية؟",p=>"Evet, Türkçe konuşabiliyorum. Her gün pratik yapıyorum.",p=>"نعم، أستطيع التحدث بالتركية، وأتدرّب كل يوم."],
 ["p14","Eğitim durumunuz nedir?","ما مستواك التعليمي؟",p=>({lise:"Lise mezunuyum.",uni:"Üniversite mezunuyum.",yl:"Yüksek lisans mezunuyum."})[p.egitim]||"Üniversite mezunuyum.",p=>({lise:"خريج ثانوية.",uni:"خريج جامعة.",yl:"حاصل على الماجستير."})[p.egitim]||"خريج جامعة."]
@@ -2855,6 +2855,8 @@ function vVatan(el){
           <label class="f">سنوات الإقامة في تركيا<input type="number" id="vf_yil" min="0" max="80" value="${esc(P.yil||"")}"></label>
           <label class="f">سبب القدوم<select id="vf_neden"><option value="">—</option>${[["is","العمل"],["egitim","الدراسة"],["aile","العائلة"],["guven","حياة آمنة"]].map(([v,l])=>`<option value="${v}" ${P.neden===v?"selected":""}>${l}</option>`).join("")}</select></label>
           <label class="f">التعليم<select id="vf_egitim"><option value="">—</option>${[["lise","ثانوية"],["uni","جامعة"],["yl","ماجستير"]].map(([v,l])=>`<option value="${v}" ${P.egitim===v?"selected":""}>${l}</option>`).join("")}</select></label>
+          <label class="f" style="grid-column:1/-1">جواب «هل لديك أطفال؟» كاملاً بالتركية (اختياري)<input type="text" id="vf_cocukTr" dir="ltr" value="${esc(P.cocukTr||"")}"></label>
+          <label class="f" style="grid-column:1/-1">جواب «لماذا جئت إلى تركيا؟» كاملاً بالتركية (اختياري)<input type="text" id="vf_nedenTr" dir="ltr" value="${esc(P.nedenTr||"")}"></label>
           <p class="muted" style="margin:0;font-size:12.5px;grid-column:1/-1">تُحفظ بياناتك في هذا الجهاز فقط.</p>
         </div>`:""}
       </section>`;
@@ -5019,7 +5021,7 @@ function vSettings(el){
 /* «بياناتي» from a private link (#vprof=…): the part after # never leaves the phone; saved here only, then removed from the address */
 (function(){const m=(location.hash||"").match(/^#vprof=([A-Za-z0-9_-]+)/); if(!m) return;
   try{const b=atob(m[1].replace(/-/g,"+").replace(/_/g,"/")), u=new Uint8Array([...b].map(c=>c.charCodeAt(0))), j=JSON.parse(new TextDecoder().decode(u));
-    const keep=["ad","ulke","ulkeAr","dogum","yas","evli","es","cocuk","il","ilce","meslek","meslekAr","yil","neden","egitim"];
+    const keep=["ad","ulke","ulkeAr","dogum","yas","evli","es","cocuk","il","ilce","meslek","meslekAr","yil","neden","egitim","cocukTr","cocukAr","nedenTr","nedenAr"];
     S.vprof=S.vprof||{}; keep.forEach(k=>{if(j[k]!=null&&String(j[k]).trim()!=="") S.vprof[k]=String(j[k]).trim();}); save();
     cur.view="vatan"; VZS.cat="p"; VZS.form=true; setTimeout(()=>toast("حُفظت بياناتك في هذا الجهاز",3500),600);
   }catch(e){setTimeout(()=>toast("الرابط غير صالح",3500),600);}

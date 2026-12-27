@@ -2781,7 +2781,7 @@ const ANTHEM=[
 // personal questions: answers built from the learner's own details
 const VZ_P=[
 ["p1","Adınız ne?","ما اسمك؟",p=>`Adım ${p.ad||"…"}.`,p=>`اسمي ${p.ad||"…"}.`],
-["p2","Nerelisiniz?","من أين أنت؟",p=>`${p.ulke||"…"} vatandaşıyım.`,p=>`أنا من مواطني ${p.ulkeAr||p.ulke||"…"}.`],
+["p2","Nerelisiniz?","من أين أنت؟",p=>p.ulke?nereli(p.ulke):"…liyim.",p=>`أنا من ${p.ulkeAr||p.ulke||"…"}.`],
 ["p3","Nerede doğdunuz?","أين وُلدت؟",p=>`${p.dogum?inflect(cap(p.dogum),"loc",{proper:true}):"…"} doğdum.`,p=>`وُلدت في ${p.dogum||"…"}.`],
 ["p4","Kaç yaşındasınız?","كم عمرك؟",p=>`${p.yas?cap(trNum(+p.yas)):"…"} yaşındayım.`,p=>`عمري ${p.yas||"…"} سنة.`],
 ["p5","Medeni haliniz nedir?","ما حالتك الاجتماعية؟",p=>p.evli==="evli"?"Evliyim.":p.evli==="bekar"?"Bekârım.":"Evliyim / Bekârım.",p=>p.evli==="evli"?"متزوج.":p.evli==="bekar"?"أعزب.":"متزوج / أعزب."],
@@ -2795,6 +2795,7 @@ const VZ_P=[
 ["p13","Türkçe biliyor musunuz?","هل تعرف التركية؟",p=>"Evet, Türkçe konuşabiliyorum. Her gün pratik yapıyorum.",p=>"نعم، أستطيع التحدث بالتركية، وأتدرّب كل يوم."],
 ["p14","Eğitim durumunuz nedir?","ما مستواك التعليمي؟",p=>({lise:"Lise mezunuyum.",uni:"Üniversite mezunuyum.",yl:"Yüksek lisans mezunuyum."})[p.egitim]||"Üniversite mezunuyum.",p=>({lise:"خريج ثانوية.",uni:"خريج جامعة.",yl:"حاصل على الماجستير."})[p.egitim]||"خريج جامعة."]
 ];
+function nereli(u){const w=cap(u),v={a:"ı",ı:"ı",e:"i",i:"i",o:"u",u:"u",ö:"ü",ü:"ü"}[lv(trLow(w))]||"i";return `${w}l${v}y${v}m.`;}
 function cap(s){s=String(s).trim();return s?s.charAt(0).toLocaleUpperCase("tr-TR")+s.slice(1):s;}
 const VZS={cat:"how",hide:false,quiz:null,form:false};
 function vzItems(cat){
@@ -2971,7 +2972,9 @@ function mkBuild(full){
   // last guard: never the same question twice
   const seen=new Set(); return L.filter(x=>{if(!x.sec) return true; const k=normKey(x.q); if(seen.has(k)) return false; seen.add(k); return true;}).map(x=>Object.assign(x,{heard:"",said:false}));
 }
-async function mkSay(it){ // committee voice: recorded clip, or the line from the private story file
+const mkCap=(p,ms)=>Promise.race([p,sleep(ms)]);
+async function mkSay(it){ return mkCap(mkSay0(it),25000); }
+async function mkSay0(it){ // committee voice: recorded clip, or the line from the private story file
   if(it.own&&MY.aud["f|"+normKey(it.q)]) return dlgSpeak(it.q,"f");
   return dlgSpeak(it.q,it.v);
 }
@@ -2984,14 +2987,16 @@ async function mkModel(it){
 function mkListen(it,run){
   return new Promise(res=>{
     const total=mkWait(it.sec)*1000, t0=Date.now(); let done=false, sr=null, quiet=null;
-    const fin=()=>{if(done)return;done=true;clearInterval(tick);clearTimeout(quiet);try{sr&&sr.stop();}catch(e){}MK.skip=null;res();};
+    const fin=async()=>{if(done)return;done=true;clearInterval(tick);clearTimeout(quiet);MK.skip=null;
+      if(sr){const s=sr;await new Promise(r=>{let t=setTimeout(()=>{try{s.abort();}catch(e){}r();},1500);s.onend=()=>{clearTimeout(t);r();};try{s.stop();}catch(e){clearTimeout(t);r();}});sr=null;}
+      setSession("playback"); unlockAudio(); await sleep(350); res();};
     MK.skip=fin;
     const tick=setInterval(()=>{if(MK.run!==run)return fin();const left=Math.max(0,total-(Date.now()-t0));const b=document.getElementById("mkBar");if(b)b.style.width=(left/total*100)+"%";const s=document.getElementById("mkLeft");if(s)s.textContent=Math.ceil(left/1000);if(!left)fin();},200);
-    if(!IN_CLAUDE&&SRAPI&&MK.mic!==false){
+    if(!IN_CLAUDE&&SRAPI&&MK.mic!==false&&S.mkMic!==false){
       try{sr=new SRAPI();sr.lang="tr-TR";sr.interimResults=true;sr.continuous=true;
         sr.onresult=e=>{let t="";for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;it.heard=t.trim();it.said=!!it.heard;const h=document.getElementById("mkHeard");if(h)h.textContent=it.heard;clearTimeout(quiet);quiet=setTimeout(fin,it.c==="an"||it.c==="d"?3500:2200);};
         sr.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){MK.mic=false;toast("اسمح بالميكروفون لتسمع اللجنة جوابك. المقابلة تكمل بالوقت.",4000);}};
-        sr.onend=()=>{sr=null;};sr.start();
+        sr.onend=()=>{};sr.start();
       }catch(e){sr=null;}
     }
   });
@@ -3026,12 +3031,15 @@ function vzMockView(el){
       <p class="muted" style="margin:0;font-size:13px">${P.ad?"أجوبتك الشخصية مأخوذة من «بياناتي».":"اكتب «بياناتي» في «أسئلة شخصية» لتصبح الأجوبة النموذجية باسمك."}${mine?" وأسئلة ملف قصتك داخلة في المقابلة بأجوبتك.":""} كل شيء يعمل من هاتفك، بلا مفتاح ولا ذكاء اصطناعي.</p>
       ${IN_CLAUDE?`<p class="muted" style="margin:0;font-size:13px">داخل Claude لا يعمل الميكروفون، فالمقابلة تعدّ الوقت. في نسخة أوزان على الهاتف يسمعك الميكروفون.</p>`:""}
       <div class="tabs-s"><button aria-pressed="${MK.full}" data-mkf="1">كاملة (نحو 20 دقيقة)</button><button aria-pressed="${!MK.full}" data-mkf="0">قصيرة (نحو 8 دقائق)</button></div>
+      ${mic?`<label class="row" style="gap:8px;font-size:13.5px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="mkMicOn" style="margin-top:3px;flex:none" ${S.mkMic!==false?"checked":""}> استعمل الميكروفون ليسمع جوابي (إن انقطع الصوت فأطفئه، وتكمل المقابلة بالوقت)</label>`:""}
       <label class="row" style="gap:8px;font-size:13.5px;flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" id="mkModel" style="margin-top:3px;flex:none" ${MK.model?"checked":""}> أسمعني الجواب النموذجي بعد كل سؤال (للتدريب، لا يحدث في المقابلة الحقيقية)</label>
       <button class="btn pri" id="mkGo" style="justify-self:start">${IC.mic} ابدأ المقابلة</button>
     </section>`;
     $("#mkX",el).onclick=()=>{VZS.mock=false;render();};
     el.querySelectorAll("[data-mkf]").forEach(b=>b.onclick=()=>{MK.full=b.dataset.mkf==="1";render();});
     $("#mkModel",el).onchange=e=>{MK.model=e.target.checked;};
+    const mo=$("#mkMicOn",el); if(mo) mo.onchange=e=>{S.mkMic=e.target.checked; save();};
+    dlgIdx().then(()=>dlgClip("k|"+normKey(MK_OPEN[0][1]))).catch(()=>{}); // load the committee voices before the start
     $("#mkGo",el).onclick=()=>{unlockAudio(); MK.mic=undefined; MK.st={L:mkBuild(MK.full),i:0,phase:"q"}; render(); mkRun();};
     return;
   }
@@ -3046,7 +3054,7 @@ function vzMockView(el){
     ${asked.map((x,i)=>`<div class="vz-q" style="border-top:1px solid var(--line);padding-top:10px">
       <div class="vz-row"><button class="speak" data-mkq="${st.L.indexOf(x)}" aria-label="استمع للسؤال">${IC.spk}</button><div style="min-width:0;flex:1"><div class="t tr" dir="ltr">${i+1}. ${esc(x.q)}</div><div class="a">${esc(x.qa)}</div></div></div>
       ${x.heard?`<div class="muted tr" dir="ltr" style="font-size:13.5px;margin:4px 0">🎤 ${esc(x.heard)}</div>`:""}
-      ${x.a?`<div class="vz-ans"><div class="vz-row"><button class="speak" data-mka="${st.L.indexOf(x)}" aria-label="استمع للجواب">${IC.spk}</button><div style="min-width:0;flex:1"><div class="t tr vz-ta" dir="ltr">${esc(x.c==="an"?ANTHEM[0][0]+" …":x.a)}</div><div class="a">${esc(x.aa)}</div></div></div></div>`:""}
+      ${x.a&&/…/.test(x.a)&&x.c==="p"?`<div class="vz-tip">اكتب «بياناتي» ليظهر جوابك النموذجي.</div>`:x.a?`<div class="vz-ans"><div class="vz-row"><button class="speak" data-mka="${st.L.indexOf(x)}" aria-label="استمع للجواب">${IC.spk}</button><div style="min-width:0;flex:1"><div class="t tr vz-ta" dir="ltr">${esc(x.c==="an"?ANTHEM[0][0]+" …":x.a)}</div><div class="a">${esc(x.aa)}</div></div></div></div>`:""}
     </div>`).join("")}</section>`;
     $("#mkAgain",el).onclick=()=>{MK.st=null;render();};
     $("#mkBack",el).onclick=()=>{MK.st=null;VZS.mock=false;render();};
@@ -3055,7 +3063,7 @@ function vzMockView(el){
     return;
   }
   const it=st.L[st.i], n=st.L.length, who=it.v==="k"?["👨‍💼","رئيس اللجنة"]:["👩‍💼","عضوة اللجنة"];
-  el.innerHTML=`<div class="row" style="justify-content:space-between"><button class="back" id="mkEnd">${IC.stop} أنهِ المقابلة</button><span class="muted" style="font-size:13px">${st.i+1} / ${n}</span></div>
+  el.innerHTML=`<div class="row" style="justify-content:space-between"><button class="back" id="mkEnd">${IC.stop} أنهِ المقابلة</button><span class="muted" style="font-size:13px" dir="ltr">${st.i+1} / ${n}</span></div>
   <div class="progress"><i style="width:${st.i/n*100}%"></i></div>
   <section class="card" style="display:grid;gap:12px;text-align:center;padding:22px 16px">
     <div style="font-size:44px" aria-hidden="true">${who[0]}</div><div class="eyebrow">${who[1]}${st.phase==="q"?" يتكلم…":""}</div>
@@ -3063,7 +3071,7 @@ function vzMockView(el){
     <div class="muted">${esc(it.qa)}</div>
     ${st.phase==="a"?`<div style="display:grid;gap:6px"><div class="eyebrow" style="color:var(--turq)">🎤 دورك: أجب بالتركية · <span id="mkLeft"></span></div><div class="progress"><i id="mkBar" style="width:100%;transition:width .2s linear"></i></div><div id="mkHeard" class="tr" dir="ltr" style="min-height:22px;font-size:15px">${esc(it.heard)}</div></div>
       <div class="row" style="justify-content:center"><button class="btn" id="mkRep">أعد السؤال</button><button class="btn pri" id="mkNext">أجبت ←</button></div>`:""}
-    ${st.phase==="m"?`<div class="vz-ans" style="text-align:right"><div class="t tr vz-ta" dir="ltr">${esc(it.c==="an"?ANTHEM[0][0]+" …":it.a)}</div><div class="a">${esc(it.aa)}</div></div>`:""}
+    ${st.phase==="m"?(/…/.test(it.a)&&it.c==="p"?`<div class="vz-tip">اكتب «بياناتي» في «أسئلة شخصية» ليظهر جوابك النموذجي هنا باسمك.</div>`:`<div class="vz-ans" style="text-align:right"><div class="t tr vz-ta" dir="ltr">${esc(it.c==="an"?ANTHEM[0][0]+" …":it.a)}</div><div class="a">${esc(it.aa)}</div></div>`):""}
   </section>`;
   $("#mkEnd",el).onclick=()=>{mkStop(); st.L=st.L.slice(0,st.i+1); st.phase="end"; render();};
   const nx=$("#mkNext",el); if(nx) nx.onclick=()=>{MK.skip&&MK.skip();};

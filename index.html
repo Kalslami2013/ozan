@@ -5016,7 +5016,16 @@ function vSettings(el){
 }
 
 /* ================= boot ================= */
-(function(){const h=(location.hash||"").replace("#",""); if(TABS.some(t=>t[0]===h)||h==="settings") cur.view=h; render();})();
+/* «بياناتي» from a private link (#vprof=…): the part after # never leaves the phone; saved here only, then removed from the address */
+(function(){const m=(location.hash||"").match(/^#vprof=([A-Za-z0-9_-]+)/); if(!m) return;
+  try{const b=atob(m[1].replace(/-/g,"+").replace(/_/g,"/")), u=new Uint8Array([...b].map(c=>c.charCodeAt(0))), j=JSON.parse(new TextDecoder().decode(u));
+    const keep=["ad","ulke","ulkeAr","dogum","yas","evli","es","cocuk","il","ilce","meslek","meslekAr","yil","neden","egitim"];
+    S.vprof=S.vprof||{}; keep.forEach(k=>{if(j[k]!=null&&String(j[k]).trim()!=="") S.vprof[k]=String(j[k]).trim();}); save();
+    cur.view="vatan"; VZS.cat="p"; VZS.form=true; setTimeout(()=>toast("حُفظت بياناتك في هذا الجهاز",3500),600);
+  }catch(e){setTimeout(()=>toast("الرابط غير صالح",3500),600);}
+  try{history.replaceState(null,"",location.pathname+"#vatan");}catch(e){}
+})();
+(function(){const h=(location.hash||"").replace("#",""); if(TABS.some(t=>t[0]===h)||h==="settings") cur.view=h; else if(h==="vatan") cur.view="vatan"; render();})();
 </script>
 
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>

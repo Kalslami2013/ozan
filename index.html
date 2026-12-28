@@ -182,6 +182,17 @@ th,td{padding:8px 11px;border-bottom:1px solid var(--line);text-align:right;vert
 th{background:var(--paper);font-size:12.5px;color:var(--muted);font-weight:600;white-space:nowrap}
 tr:last-child td{border-bottom:0}
 td.tr{text-align:left;font-weight:600}
+@media (max-width:640px){
+  .tbl-wrap.st{border:0;overflow:visible}
+  .tbl-wrap.st table,.tbl-wrap.st tbody{display:block}
+  .tbl-wrap.st thead{display:none}
+  .tbl-wrap.st tr{display:block;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
+  .tbl-wrap.st td{display:flex;direction:rtl;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 12px;text-align:left}
+  .tbl-wrap.st td::before{content:attr(data-l);color:var(--muted);font-size:12px;font-weight:500;font-family:var(--f-ui,inherit);flex:none}
+  .tbl-wrap.st td:first-child{background:var(--paper);font-weight:700;justify-content:flex-start;text-align:right}
+  .tbl-wrap.st td:first-child::before{display:none}
+  .tbl-wrap.st td.tr{overflow-wrap:anywhere}
+}
 .ex{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--line)}
 .ex:last-child{border-bottom:0}
 .ex .t{font-family:var(--f-tr);font-size:17px;font-weight:600;direction:ltr;text-align:right}
@@ -2509,7 +2520,9 @@ function conjTable(inf,tense){
   return {h:["الضمير","مثبت","منفي","سؤال"],r:PRON.map((p,i)=>[p+" — "+PRON_AR[i],conj(inf,tense,"pos",i),conj(inf,tense,"neg",i),conj(inf,tense,"q",i)]),cap:inf+" — "+tn};
 }
 function tableHTML(t){
-  return `<div class="tbl-wrap"><table><thead><tr>${t.h.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${t.r.map(r=>`<tr>${r.map((c,i)=>{const isTr=i>0&&/[a-zçğıöşü]/i.test(c)&&!/[؀-ۿ]/.test(c);return isTr?`<td class="tr say-cell" data-say="${esc(c)}">${esc(c)}</td>`:`<td>${esc(c)}</td>`;}).join("")}</tr>`).join("")}</tbody></table></div>`;
+  /* 4+ columns: on a phone each row becomes a small card (label beside each value) so nothing is cut off */
+  const st=t.h.length>=4?" st":"";
+  return `<div class="tbl-wrap${st}"><table><thead><tr>${t.h.map(x=>`<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${t.r.map(r=>`<tr>${r.map((c,i)=>{const isTr=i>0&&/[a-zçğıöşü]/i.test(c)&&!/[؀-ۿ]/.test(c);const l=` data-l="${esc(t.h[i]||"")}"`;return isTr?`<td class="tr say-cell"${l} data-say="${esc(c)}">${esc(c)}</td>`:`<td${l}>${esc(c)}</td>`;}).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 function vLesson(el){
   const l=LESSONS.find(x=>x.id===cur.arg)||LESSONS[0]; const idx=LESSONS.indexOf(l);

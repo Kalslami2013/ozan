@@ -565,7 +565,7 @@ async function playBuf(ab,tok){
   const url=URL.createObjectURL(new Blob([ab],{type:"audio/mpeg"}));
   try{
     const p=getPlayer(); p.muted=false; p.onended=p.onpause=p.onerror=null;
-    p.src=url; try{p.defaultPlaybackRate=p.playbackRate=AUD.rate||1;}catch(e){} await p.play(); AUD.diag.push("play:media");
+    p.src=url; try{p.preservesPitch=p.webkitPreservesPitch=true; p.defaultPlaybackRate=p.playbackRate=AUD.rate||1;}catch(e){} await p.play(); AUD.diag.push("play:media");
     if(tok!==AUD.token){p.pause();URL.revokeObjectURL(url);return;}
     return await new Promise(res=>{const done=()=>{p.onended=p.onpause=p.onerror=null;URL.revokeObjectURL(url);res();}; p.onended=done; p.onpause=done; p.onerror=done;});
   }catch(e){ URL.revokeObjectURL(url); AUD.diag.push("media:"+(e&&e.name)); }
@@ -574,7 +574,7 @@ async function playBuf(ab,tok){
   if(tok!==AUD.token) return;
   if(ctx.state!=="running") await ctx.resume().catch(()=>{});
   AUD.diag.push("play:webaudio:"+ctx.state);
-  return await new Promise(res=>{const s=ctx.createBufferSource(); s.buffer=b; try{s.playbackRate.value=AUD.rate||1;}catch(e){} s.connect(ctx.destination); s.onended=()=>res(); AUD.src=s; s.start();});
+  return await new Promise(res=>{const s=ctx.createBufferSource(); s.buffer=b; try{s.playbackRate.value=AUD.soft?1:(AUD.rate||1);}catch(e){} s.connect(ctx.destination); s.onended=()=>res(); AUD.src=s; s.start();});
 }
 async function audioCheck(){
   const out=[]; unlockAudio();
@@ -604,7 +604,7 @@ function deviceSpeak(text,tok,pitch){
   });
 }
 async function speak(text){
-  if(!text) return; unlockAudio(); stopAudio(); const tok=AUD.token; AUD.rate=1;
+  if(!text) return; unlockAudio(); stopAudio(); const tok=AUD.token; AUD.rate=1; AUD.soft=false;
   try{ const c=await clipFor(text); if(tok!==AUD.token) return; if(c) return await playBuf(c,tok); }catch(e){}
   try{ const c=await dlgClip(normKey(text)); if(tok!==AUD.token) return; if(c) return await playBuf(c,tok); }catch(e){}
   try{ const ab=await serverTTS(text); if(tok!==AUD.token) return; if(ab) return await playBuf(ab,tok); }catch(e){}
@@ -3423,8 +3423,9 @@ async function dlgClip(key){
   const b=await DA.bufs[e[0]]; return b.slice(e[1],e[1]+e[2]);
 }
 // g: "m" | "f" for a dialogue line, "" for a single word
+const F_RATE=0.93;
 async function dlgSpeak(text,g,rate){
-  if(!text) return; unlockAudio(); stopAudio(); const tok=AUD.token; AUD.rate=rate||1;
+  if(!text) return; unlockAudio(); stopAudio(); const tok=AUD.token; AUD.rate=rate||(g==="f"?F_RATE:1); AUD.soft=!rate&&g==="f"; /* the woman's recordings a little slower (Kamal, 28 Dec), pitch kept */
   try{ const mk=(g?g+"|":"")+normKey(text); if(typeof MY!=="undefined"&&MY.aud[mk]) return await playBuf(b64ab(MY.aud[mk]),tok); }catch(e){}
   try{ const c=await dlgClip((g?g+"|":"")+normKey(text)); if(tok!==AUD.token) return; if(c) return await playBuf(c,tok); }catch(e){}
   try{ const c=await clipFor(text); if(tok!==AUD.token) return; if(c) return await playBuf(c,tok); }catch(e){}
@@ -3849,7 +3850,7 @@ function vStory(el){
     ${pv?`<button class="btn ghost" data-go="story" data-arg="${pv.id}">القصة السابقة</button>`:"<span></span>"}
     ${nx?`<button class="btn pri" data-go="story" data-arg="${nx.id}">القصة التالية</button>`:`<button class="btn" data-go="stories">كل القصص</button>`}
   </div>`;
-  const rate=()=>ST.slow?0.8:1;
+  const rate=()=>ST.slow?0.8:0;
   const mark=i=>{el.querySelectorAll(".st-line").forEach(b=>b.classList.toggle("on",+b.dataset.li===i)); const b=el.querySelector(`.st-line[data-li="${i}"]`); if(b&&i>=0&&b.scrollIntoView) b.scrollIntoView({block:"nearest",behavior:"smooth"});};
   const btn=$("#stAll",el);
   btn.onclick=async()=>{
@@ -4002,7 +4003,7 @@ function vGrow(el){
     ${pv?`<button class="btn ghost" data-go="grow" data-arg="${pv.id}">السابقة</button>`:"<span></span>"}
     ${nx?`<button class="btn pri" data-go="grow" data-arg="${nx.id}">التالية</button>`:`<button class="btn" data-go="grows">كل القصص</button>`}
   </div>`;
-  const rate=()=>GR.slow?0.8:1;
+  const rate=()=>GR.slow?0.8:0;
   const mark=i=>{el.querySelectorAll(".st-line").forEach(b=>b.classList.toggle("on",+b.dataset.li===i)); const b=el.querySelector(`.st-line[data-li="${i}"]`); if(b&&i>=0&&b.scrollIntoView) b.scrollIntoView({block:"nearest",behavior:"smooth"});};
   const btn=$("#grAll",el);
   btn.onclick=async()=>{

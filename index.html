@@ -331,7 +331,7 @@ td.tr{text-align:left;font-weight:600}
 .vz-cheat span{font-size:12.5px;color:var(--muted)}
 .vz-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
 .vz-hr{border:0;border-top:1px solid var(--line);margin:6px 0;width:100%}
-.an-line.on{background:var(--soft-turq);border-radius:10px}
+.an-line.on,.rs-dl.on{background:var(--soft-turq);border-radius:10px}
 .srch-box{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--cobalt);border-radius:14px;padding:4px 12px}
 .srch-box svg{width:20px;height:20px;color:var(--muted);flex:none}
 .srch-box input{border:0;background:transparent;padding:10px 0;font-size:16px;flex:1;min-width:0;outline:none}
@@ -2286,7 +2286,7 @@ function render(){
   if(typeof MK!=="undefined"&&MK.run&&!(cur.view==="vatan"&&VZS.mock)) mkStop();
   navRender(); hdr();
   const m=$("#main");
-  const v={home:vHome,lessons:vLessons,lesson:vLesson,unit:vUnit,vocab:vVocab,practice:vPractice,tutor:vTutor,dialogs:vDialogs,dialog:vDialog,stories:vStories,story:vStory,grows:vGrows,grow:vGrow,a2l:vA2L,tools:vTools,settings:vSettings,vatan:vVatan,search:vSearch}[cur.view]||vHome;
+  const v={home:vHome,lessons:vLessons,lesson:vLesson,unit:vUnit,vocab:vVocab,practice:vPractice,tutor:vTutor,dialogs:vDialogs,dialog:vDialog,stories:vStories,story:vStory,grows:vGrows,grow:vGrow,a2l:vA2L,tools:vTools,settings:vSettings,vatan:vVatan,resmi:vResmi,search:vSearch}[cur.view]||vHome;
   m.innerHTML=""; const el=document.createElement("div"); el.className="view"; m.appendChild(el); v(el);
 }
 
@@ -2347,6 +2347,10 @@ function vHome(el){
   <button class="action" data-go="vatan">
     <div class="ic" style="background:var(--soft-bole);color:var(--bole)">${IC.flag}</div>
     <div style="min-width:0"><span>جديد</span><b>مقابلة الجنسية التركية</b><span>الأسئلة الشائعة مع الأجوبة والنطق ومقابلة تجريبية</span></div>
+  </button>
+  <button class="action" data-go="resmi">
+    <div class="ic" style="background:var(--soft-turq);color:var(--turq);font-size:20px">🏛️</div>
+    <div style="min-width:0"><span>جديد</span><b>المعاملات الرسمية</b><span>الهجرة والإقامة، والجنسية، والنفوس، والمستشفى، وe-Devlet: مصطلحات وجمل جاهزة بالصوت</span></div>
   </button>
 
   <button class="action" id="nextUnit">
@@ -2810,6 +2814,58 @@ const VZ_P=[
 ];
 function nereli(u){const w=cap(u),v={a:"ı",ı:"ı",e:"i",i:"i",o:"u",u:"u",ö:"ü",ü:"ü"}[lv(trLow(w))]||"i";return `${w}l${v}y${v}m.`;}
 function cap(s){s=String(s).trim();return s?s.charAt(0).toLocaleUpperCase("tr-TR")+s.slice(1):s;}
+/* «المعاملات الرسمية»: terms and ready sentences for government offices, hospitals and other counters (Kamal, 30 Dec) */
+const RS=[
+{id:"gen",t:"عند أي شباك",ic:"🪟",d:"عبارات تنفعك في كل دائرة: الدور، والشباك، والأوراق، وحين لا تفهم.",
+ T:[["sıra numarası","رقم الدور"],["sıramatik","آلة سحب رقم الدور"],["gişe","الشباك"],["danışma","الاستعلامات"],["bekleme salonu","صالة الانتظار"],["kat","الطابق"],["belge","وثيقة / ورقة"],["evrak","أوراق رسمية"],["form","استمارة"],["dilekçe","عريضة: طلب مكتوب بخط اليد أو مطبوع"],["aslı","الأصل (للوثيقة)"],["fotokopi","صورة (نسخة) عن الوثيقة"],["imza","توقيع"],["mühür","ختم"],["onay","موافقة / تصديق"],["geçerli","صالح"],["süresi dolmuş","منتهي الصلاحية"],["son tarih","آخر موعد"],["eksik evrak","أوراق ناقصة"],["ücret","أجرة / رسم"],["makbuz","إيصال"]],
+ P:[["Merhaba, bir konuda bilgi almak istiyorum.","مرحباً، أريد أن أستفسر عن موضوع."],["Sıra numarasını nereden alıyorum?","من أين آخذ رقم الدور؟"],["Hangi gişeye gitmeliyim?","إلى أي شباك يجب أن أذهب؟"],["Anlamadım, biraz yavaş konuşur musunuz?","لم أفهم، هل تتكلم ببطء قليلاً؟"],["Tekrar eder misiniz lütfen?","هل تعيد من فضلك؟"],["Bunu bana yazabilir misiniz?","هل تكتب لي هذا؟"],["Türkçem çok iyi değil.","تركيتي ليست جيدة جداً."],["Hangi belgeler gerekiyor?","ما الأوراق المطلوبة؟"],["Aslını mı getireyim, fotokopisini mi?","هل أُحضر الأصل أم الصورة؟"],["Nereyi imzalayayım?","أين أوقّع؟"],["Fotokopiyi nerede çektirebilirim?","أين أستطيع أن أصوّر الأوراق؟"],["Ne zaman tekrar geleyim?","متى أعود مرة أخرى؟"],["Sonuç ne zaman çıkar?","متى تصدر النتيجة؟"],["Teşekkür ederim, iyi çalışmalar.","شكراً لك، أعانك الله على عملك."]]},
+{id:"goc",t:"الهجرة والإقامة",ic:"🛂",d:"دائرة الهجرة (Göç İdaresi): الإقامة وتجديدها، والموعد، والرسوم، وعدّ الأيام.",
+ tip:"<b>Gün sayımı</b> (غُون سايِمي) تعني «عدّ الأيام»: كم يوماً قضيت داخل تركيا، من سجل دخولك وخروجك. يُسأل عنها عادة عند طلب الجنسية. اسأل الموظف من أين تُستخرج اليوم: من e-Devlet أو من الدائرة.",
+ T:[["Göç İdaresi","إدارة الهجرة"],["İl Göç İdaresi Müdürlüğü","مديرية الهجرة في الولاية"],["gün sayımı","عدّ الأيام: مدة بقائك داخل تركيا"],["giriş-çıkış kayıtları","سجلات الدخول والخروج"],["yurda giriş-çıkış belgesi","ورقة الدخول إلى تركيا والخروج منها"],["yurt dışında geçirilen süre","المدة التي قضيتها خارج تركيا"],["kesintisiz ikamet","إقامة متصلة بلا انقطاع"],["ikamet izni","تصريح الإقامة"],["ikamet kartı","بطاقة الإقامة"],["kısa dönem ikamet izni","إقامة قصيرة المدة"],["aile ikamet izni","إقامة عائلية"],["uzun dönem ikamet izni","إقامة طويلة المدة"],["çalışma izni","إذن العمل"],["yabancı kimlik numarası","رقم هوية الأجنبي (يبدأ بـ 99)"],["ilk başvuru","الطلب الأول"],["uzatma başvurusu","طلب التمديد"],["başvuru formu","استمارة الطلب"],["randevu","موعد"],["randevu belgesi","ورقة الموعد"],["harç","رسوم حكومية"],["kart bedeli","ثمن البطاقة"],["sağlık sigortası","تأمين صحي"],["kira sözleşmesi","عقد الإيجار"],["biyometrik fotoğraf","صورة بيومترية"],["tebligat","تبليغ رسمي"],["vize","تأشيرة"]],
+ P:[["Gün sayımı belgesi almak istiyorum.","أريد أن آخذ ورقة عدّ الأيام."],["Türkiye'de kaç gün kaldığımı öğrenmek istiyorum.","أريد أن أعرف كم يوماً بقيت في تركيا."],["Giriş-çıkış kayıtlarımı nereden alabilirim?","من أين آخذ سجلات دخولي وخروجي؟"],["Bu belgeyi e-Devlet'ten alabilir miyim?","هل أستطيع أن آخذ هذه الورقة من e-Devlet؟"],["Vatandaşlık başvurusu için bu belge yeterli mi?","هل تكفي هذه الورقة لطلب الجنسية؟"],["Yurt dışında geçirdiğim süre sorun olur mu?","هل تسبب المدة التي قضيتها خارج تركيا مشكلة؟"],["Randevum var, saat onda.","عندي موعد، الساعة العاشرة."],["İkamet iznimi uzatmak istiyorum.","أريد أن أمدّد إقامتي."],["Başvurum ne durumda?","ما وضع طلبي؟"],["Kartım ne zaman gelir?","متى تصل بطاقتي؟"],["Harcı nereye yatırmam gerekiyor?","أين يجب أن أدفع الرسوم؟"],["Eksik evrakım var mı?","هل عندي أوراق ناقصة؟"],["Adresim değişti, ne yapmalıyım?","تغيّر عنواني، ماذا يجب أن أفعل؟"]],
+ D:{t:"في دائرة الهجرة: سؤال عن عدّ الأيام",who:"الموظفة",L:[["f","Buyurun, nasıl yardımcı olabilirim?","تفضّل، كيف أستطيع أن أساعدك؟"],["m","Merhaba. Vatandaşlık başvurusu yapmak istiyorum. Gün sayımı hakkında bilgi almak istiyorum.","مرحباً. أريد أن أقدّم طلب الجنسية، وأريد أن أستفسر عن عدّ الأيام."],["f","Pasaportunuzu ve ikamet kartınızı alabilir miyim?","هل آخذ جوازك وبطاقة إقامتك؟"],["m","Tabii, buyurun.","طبعاً، تفضّلي."],["f","Türkiye'ye ne zaman geldiniz?","متى جئت إلى تركيا؟"],["m","2019'un sonunda geldim.","جئت في آخر سنة 2019."],["f","Bu sürede yurt dışına çıktınız mı?","هل خرجت من تركيا في هذه المدة؟"],["m","Birkaç kez kısa süreli çıktım.","خرجت بضع مرات لمدة قصيرة."],["f","Giriş-çıkış kayıtlarınıza bakalım.","لنرَ سجلات دخولك وخروجك."],["m","Beş yıllık süre doldu mu?","هل اكتملت مدة السنوات الخمس؟"],["m","Hangi belgeler gerekiyor?","ما الأوراق المطلوبة؟"],["f","Size bir liste vereyim.","سأعطيك قائمة."],["m","Çok teşekkür ederim, iyi çalışmalar.","شكراً جزيلاً، أعانك الله على عملك."],["f","Rica ederim, kolay gelsin.","عفواً، الله يسهّل عليك."]]}},
+{id:"vat",t:"الجنسية",ic:"🇹🇷",d:"كلمات طلب الجنسية ومراحله، والأوراق التي تُطلب عادة.",
+ T:[["vatandaşlık başvurusu","طلب الجنسية"],["Nüfus ve Vatandaşlık Müdürlüğü","مديرية النفوس والجنسية"],["genel yoldan vatandaşlık","الجنسية بالطريق العام (بعد سنوات الإقامة)"],["istisnai vatandaşlık","الجنسية الاستثنائية"],["evlilik yoluyla vatandaşlık","الجنسية عن طريق الزواج"],["başvuru şartları","شروط التقديم"],["başvuru dosyası","ملف الطلب"],["dosya numarası","رقم الملف"],["başvuru sorgulama","الاستعلام عن الطلب"],["mülakat","مقابلة"],["mülakat komisyonu","لجنة المقابلة"],["ön inceleme","الفحص الأولي"],["güvenlik soruşturması","التحقيق الأمني"],["değerlendirme","التقييم"],["karar","القرار"],["olumlu","إيجابي"],["olumsuz","سلبي"],["adli sicil kaydı","السجل العدلي (لا حكم عليه)"],["gelir belgesi","ورقة إثبات الدخل"],["SGK hizmet dökümü","كشف أيام التأمين في الضمان"],["doğum belgesi","شهادة الميلاد"],["evlilik cüzdanı","دفتر الزواج"],["medeni hal belgesi","وثيقة الحالة الاجتماعية"],["apostil","أبوستيل: تصديق دولي للوثيقة"],["yeminli tercüme","ترجمة محلّفة"],["noter onaylı","مصدّق من الكاتب العدل"],["sağlık raporu","تقرير صحي"]],
+ P:[["Vatandaşlık başvurusu yapmak istiyorum.","أريد أن أقدّم طلب الجنسية."],["Başvuru şartlarını sağlıyor muyum?","هل تنطبق عليّ شروط التقديم؟"],["Süre hangi tarihten itibaren sayılıyor?","من أي تاريخ تُحسب المدة؟"],["Başvurumun durumunu öğrenmek istiyorum.","أريد أن أعرف وضع طلبي."],["Dosya numaram bu.","هذا رقم ملفي."],["Mülakat tarihim ne zaman?","متى موعد مقابلتي؟"],["Tercümenin noter onaylı olması gerekiyor mu?","هل يجب أن تكون الترجمة مصدّقة من الكاتب العدل؟"],["Belgelerin apostilli olması gerekiyor mu?","هل يجب أن تكون الأوراق عليها أبوستيل؟"],["Eşim ve çocuklarım da benimle başvurabilir mi?","هل تستطيع زوجتي وأطفالي التقديم معي؟"]]},
+{id:"nuf",t:"النفوس والعنوان",ic:"🪪",d:"دائرة النفوس والمختار: العنوان، ووثيقة السكن، والقيود.",
+ T:[["Nüfus Müdürlüğü","دائرة النفوس"],["muhtarlık","مكتب المختار"],["muhtar","المختار"],["yerleşim yeri belgesi","وثيقة مكان السكن (إيكامتغاه)"],["ikametgâh","السكن / وثيقة السكن"],["adres kaydı","تسجيل العنوان"],["adres değişikliği","تغيير العنوان"],["nüfus kayıt örneği","صورة قيد النفوس"],["kimlik kartı","بطاقة الهوية"],["ad soyad","الاسم والكنية"],["baba adı","اسم الأب"],["anne adı","اسم الأم"],["doğum tarihi","تاريخ الميلاد"],["doğum yeri","مكان الولادة"],["uyruk","الجنسية (التابعية)"],["medeni hal","الحالة الاجتماعية"]],
+ P:[["Yerleşim yeri belgesi almak istiyorum.","أريد أن آخذ وثيقة السكن."],["Adresimi değiştirmek istiyorum.","أريد أن أغيّر عنواني."],["Kira sözleşmem yanımda.","عقد الإيجار معي."],["Muhtarlık nerede?","أين مكتب المختار؟"]]},
+{id:"edv",t:"e-Devlet",ic:"💻",d:"الكلمات التي تراها في موقع e-Devlet وتطبيقه.",
+ T:[["e-Devlet şifresi","كلمة سر e-Devlet (تُؤخذ من البريد PTT)"],["giriş yap","ادخل"],["şifremi unuttum","نسيت كلمة السر"],["doğrulama kodu","رمز التحقق"],["hizmetler","الخدمات"],["kurumlar","المؤسسات"],["sorgulama","استعلام"],["belge oluştur","أنشئ الوثيقة"],["barkodlu belge","وثيقة عليها باركود"],["indir","نزّل"],["onayla","وافق / أكّد"],["başvur","قدّم"],["iptal","إلغاء"],["çıkış","خروج"]],
+ P:[["e-Devlet şifresi almak istiyorum.","أريد أن آخذ كلمة سر e-Devlet."],["e-Devlet şifremi unuttum.","نسيت كلمة سر e-Devlet."],["Bu belge barkodlu mu?","هل على هذه الوثيقة باركود؟"]]},
+{id:"has",t:"المستشفى",ic:"🏥",d:"الموعد، والطوارئ، والفحص، والوصفة، والصيدلية.",
+ T:[["devlet hastanesi","مستشفى حكومي"],["özel hastane","مستشفى خاص"],["aile hekimi","طبيب الأسرة"],["acil servis","قسم الطوارئ"],["poliklinik","العيادة"],["hasta kabul","تسجيل المرضى"],["MHRS randevu","موعد عبر نظام المستشفيات MHRS"],["muayene","الفحص (عند الطبيب)"],["tahlil","تحليل"],["kan tahlili","تحليل دم"],["röntgen","صورة أشعة"],["reçete","وصفة طبية"],["eczane","صيدلية"],["nöbetçi eczane","صيدلية مناوبة"],["ilaç","دواء"],["sevk","تحويل إلى طبيب أو مستشفى آخر"],["rapor","تقرير طبي"],["vezne","الصندوق (للدفع)"],["katkı payı","مبلغ المساهمة"],["ağrı","ألم"],["ateş","حرارة"],["tansiyon","ضغط الدم"],["şeker hastalığı","مرض السكري"],["alerji","حساسية"]],
+ P:[["Randevum var.","عندي موعد."],["Randevu almak istiyorum.","أريد أن آخذ موعداً."],["Acil servis nerede?","أين قسم الطوارئ؟"],["Başım ağrıyor.","رأسي يؤلمني."],["Üç gündür ateşim var.","عندي حرارة منذ ثلاثة أيام."],["Penisiline alerjim var.","عندي حساسية من البنسلين."],["Bu ilacı günde kaç kez kullanacağım?","كم مرة في اليوم أستعمل هذا الدواء؟"],["Aç karnına mı, tok karnına mı?","على معدة فارغة أم بعد الأكل؟"],["Tahlil sonuçları ne zaman çıkar?","متى تصدر نتائج التحليل؟"],["Arapça bilen biri var mı?","هل يوجد أحد يعرف العربية؟"]],
+ D:{t:"عند الطبيب",who:"الطبيبة",L:[["f","Geçmiş olsun. Şikâyetiniz nedir?","سلامتك. ما شكواك؟"],["m","İki gündür boğazım ağrıyor ve ateşim var.","حلقي يؤلمني منذ يومين وعندي حرارة."],["f","Herhangi bir ilaca alerjiniz var mı?","هل عندك حساسية من أي دواء؟"],["m","Hayır, yok.","لا، ليس عندي."],["f","Size bir reçete yazıyorum. Günde iki kez, tok karnına için.","سأكتب لك وصفة. اشربه مرتين في اليوم بعد الأكل."],["m","Teşekkür ederim, doktor hanım.","شكراً لك يا دكتورة."]]}},
+{id:"dig",t:"دوائر أخرى",ic:"🏛️",d:"الكاتب العدل، والضرائب، والضمان الاجتماعي، والبنك، والبريد، والشرطة، والبلدية.",
+ T:[["noter","الكاتب العدل"],["vekâlet","توكيل"],["vekâletname","ورقة التوكيل"],["tercüme bürosu","مكتب ترجمة"],["vergi dairesi","دائرة الضرائب"],["vergi numarası","الرقم الضريبي"],["SGK","مؤسسة الضمان الاجتماعي"],["genel sağlık sigortası","التأمين الصحي العام (GSS)"],["banka hesabı","حساب بنكي"],["IBAN","رقم الحساب الدولي IBAN"],["PTT","البريد التركي"],["emniyet","مديرية الأمن"],["karakol","مخفر الشرطة"],["şikâyet","شكوى"],["ifade","إفادة (أقوال)"],["belediye","البلدية"],["fatura","فاتورة"],["abonelik","اشتراك (كهرباء، ماء، غاز)"]],
+ P:[["Vekâlet vermek istiyorum.","أريد أن أعطي توكيلاً."],["Vergi numarası almak istiyorum.","أريد أن آخذ رقماً ضريبياً."],["Banka hesabı açmak istiyorum.","أريد أن أفتح حساباً بنكياً."],["Bu formu nasıl doldurmalıyım?","كيف يجب أن أملأ هذه الاستمارة؟"],["Şikâyette bulunmak istiyorum.","أريد أن أقدّم شكوى."]]}
+];
+const RS_TAKE=[["pasaport","جواز السفر"],["ikamet kartı","بطاقة الإقامة"],["randevu belgesi","ورقة الموعد"],["fotokopiler","صور الأوراق"],["vesikalık fotoğraf","صورة شخصية"]];
+const RSS={sec:"gen"};
+/* Latin words inside Arabic text keep their own direction (e-Devlet, Göç İdaresi) */
+const rsB=s=>s.replace(/[A-Za-zÇĞİÖŞÜçğıöşü][A-Za-zÇĞİÖŞÜçğıöşü'-]*(?: [A-Za-zÇĞİÖŞÜçğıöşü][A-Za-zÇĞİÖŞÜçğıöşü'-]*)*/g,m=>m.length<2?m:`<bdi dir="ltr" style="white-space:nowrap">${m}</bdi>`);
+function vResmi(el){
+  const s=RS.find(x=>x.id===RSS.sec)||RS[0];
+  const row=(tr,ar)=>`<div class="ex">${spkBtn(tr)}<div style="min-width:0;flex:1"><div class="t">${esc(tr)}</div><div class="a">${rsB(esc(ar))}</div></div></div>`;
+  const nT=RS.reduce((a,x)=>a+x.T.length,0), nP=RS.reduce((a,x)=>a+x.P.length,0);
+  el.innerHTML=`
+  <div><h1 class="sec-title">المعاملات الرسمية</h1><p class="muted" style="margin:4px 0 0">${nT} مصطلحاً و${nP} جملة جاهزة للدوائر الحكومية والمستشفى والبنك وغيرها. اضغط أي سطر لتسمع نطقه.</p></div>
+  <div class="cats">${RS.map(x=>`<button class="cat" aria-pressed="${x.id===s.id}" data-rs="${x.id}">${x.ic} ${x.t}</button>`).join("")}</div>
+  <section class="card" style="display:grid;gap:6px"><div class="eyebrow">${s.ic} ${esc(s.t)}</div><p style="margin:0">${rsB(esc(s.d))}</p>${s.tip?`<p class="muted" style="margin:0;font-size:14px">${rsB(s.tip)}</p>`:""}</section>
+  ${s.id==="goc"?`<section class="card" style="display:grid;gap:4px"><div class="eyebrow">خذ معك إلى الموعد</div>${RS_TAKE.map(x=>row(x[0],x[1])).join("")}</section>`:""}
+  <section class="card" style="display:grid;gap:4px"><div class="row" style="justify-content:space-between"><div class="eyebrow">جمل جاهزة تقولها</div><button class="btn sm" id="rsAllP">${IC.spk} استمع للكل</button></div>${s.P.map(x=>row(x[0],x[1])).join("")}</section>
+  ${s.D?`<section class="card" style="display:grid;gap:4px"><div class="row" style="justify-content:space-between"><div class="eyebrow">حوار: ${esc(s.D.t)}</div><button class="btn sm pri" id="rsDlg">${IC.spk} استمع للحوار</button></div>
+    ${s.D.L.map((l,i)=>`<div class="ex rs-dl" data-dl="${i}"><button class="speak" data-dli="${i}" aria-label="استمع">${IC.spk}</button><div style="min-width:0;flex:1"><div class="muted" style="font-size:12px">${l[0]==="m"?"أنت":s.D.who}</div><div class="t">${esc(l[1])}</div><div class="a">${rsB(esc(l[2]))}</div></div></div>`).join("")}
+    <p class="muted" style="margin:4px 0 0;font-size:12.5px">حوار للتدريب فقط، وأجوبة الموظف الحقيقية قد تختلف.</p></section>`:""}
+  <section class="card" style="display:grid;gap:4px"><div class="eyebrow">المصطلحات (${s.T.length})</div>${s.T.map(x=>row(x[0],x[1])).join("")}</section>
+  <p class="muted" style="font-size:12.5px;margin:0">هذا دليل لغوي للتدريب، وليس استشارة قانونية. الإجراءات والأوراق المطلوبة قد تتغيّر، فاسأل الموظف دائماً.</p>`;
+  el.querySelectorAll("[data-rs]").forEach(b=>b.onclick=()=>{RSS.sec=b.dataset.rs;stopAudio();render();window.scrollTo({top:0});});
+  const mark=i=>el.querySelectorAll(".rs-dl").forEach(r=>r.classList.toggle("on",+r.dataset.dl===i));
+  el.querySelectorAll("[data-dli]").forEach(b=>b.onclick=e=>{e.stopPropagation();const l=s.D.L[+b.dataset.dli];mark(+b.dataset.dli);dlgSpeak(l[1],l[0]);});
+  const pa=$("#rsAllP",el); if(pa) pa.onclick=()=>speakSeq(s.P.map(x=>x[0]));
+  const dd=$("#rsDlg",el); if(dd) dd.onclick=async()=>{const tok0=AUD.token; for(let i=0;i<s.D.L.length;i++){mark(i); await dlgSpeak(s.D.L[i][1],s.D.L[i][0]); if(AUD.token!==tok0+i+1||cur.view!=="resmi") return; await new Promise(r=>setTimeout(r,450));} mark(-1);};
+}
 const VZS={cat:"how",hide:false,quiz:null,form:false};
 function vzItems(cat){
   const P=S.vprof||{};
@@ -5041,7 +5097,7 @@ function vSettings(el){
   }catch(e){setTimeout(()=>toast("الرابط غير صالح",3500),600);}
   try{history.replaceState(null,"",location.pathname+"#vatan");}catch(e){}
 })();
-(function(){const h=(location.hash||"").replace("#",""); if(TABS.some(t=>t[0]===h)||h==="settings") cur.view=h; else if(h==="vatan") cur.view="vatan"; render();})();
+(function(){const h=(location.hash||"").replace("#",""); if(TABS.some(t=>t[0]===h)||h==="settings") cur.view=h; else if(h==="vatan"||h==="resmi") cur.view=h; render();})();
 </script>
 
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>

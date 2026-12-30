@@ -2864,7 +2864,7 @@ function vResmi(el){
   el.querySelectorAll("[data-rs]").forEach(b=>b.onclick=()=>{RSS.sec=b.dataset.rs;stopAudio();render();window.scrollTo({top:0});});
   const mark=i=>el.querySelectorAll(".rs-dl").forEach(r=>r.classList.toggle("on",+r.dataset.dl===i));
   el.querySelectorAll("[data-dli]").forEach(b=>b.onclick=e=>{e.stopPropagation();const l=s.D.L[+b.dataset.dli];mark(+b.dataset.dli);dlgSpeak(l[1],l[0],l[0]==="f"?RS_RATE:0);});
-  el.querySelectorAll("[data-rsay]").forEach(b=>b.onclick=e=>{e.stopPropagation();dlgSpeak(b.dataset.rsay,"",RS_RATE);});
+  el.querySelectorAll("[data-rsay]").forEach(b=>b.onclick=e=>{e.stopPropagation();const t=b.dataset.rsay;dlgSpeak(t,"",/\s/.test(t.trim())?RS_RATE:0);}); /* a single short word plays at normal speed: some iPhones stay silent on a slowed very short clip */
   const pa=$("#rsAllP",el); if(pa) pa.onclick=async()=>{const tok0=AUD.token; for(let i=0;i<s.P.length;i++){await dlgSpeak(s.P[i][0],"",RS_RATE); if(AUD.token!==tok0+i+1||cur.view!=="resmi") return; await new Promise(r=>setTimeout(r,450));}};
   const dd=$("#rsDlg",el); if(dd) dd.onclick=async()=>{const tok0=AUD.token; for(let i=0;i<s.D.L.length;i++){mark(i); await dlgSpeak(s.D.L[i][1],s.D.L[i][0],s.D.L[i][0]==="f"?RS_RATE:0); if(AUD.token!==tok0+i+1||cur.view!=="resmi") return; await new Promise(r=>setTimeout(r,450));} mark(-1);};
 }

@@ -2843,11 +2843,12 @@ const RS=[
 ];
 const RS_TAKE=[["pasaport","جواز السفر"],["ikamet kartı","بطاقة الإقامة"],["randevu belgesi","ورقة الموعد"],["fotokopiler","صور الأوراق"],["vesikalık fotoğraf","صورة شخصية"]];
 const RSS={sec:"gen"};
+const RS_RATE=0.86; /* the woman in this section a little slower again (Kamal, 30 Dec); the man stays at normal speed */
 /* Latin words inside Arabic text keep their own direction (e-Devlet, Göç İdaresi) */
 const rsB=s=>s.replace(/[A-Za-zÇĞİÖŞÜçğıöşü][A-Za-zÇĞİÖŞÜçğıöşü'-]*(?: [A-Za-zÇĞİÖŞÜçğıöşü][A-Za-zÇĞİÖŞÜçğıöşü'-]*)*/g,m=>m.length<2?m:`<bdi dir="ltr" style="white-space:nowrap">${m}</bdi>`);
 function vResmi(el){
   const s=RS.find(x=>x.id===RSS.sec)||RS[0];
-  const row=(tr,ar)=>`<div class="ex">${spkBtn(tr)}<div style="min-width:0;flex:1"><div class="t">${esc(tr)}</div><div class="a">${rsB(esc(ar))}</div></div></div>`;
+  const row=(tr,ar)=>`<div class="ex"><button class="speak" data-rsay="${esc(tr)}" aria-label="استمع">${IC.spk}</button><div style="min-width:0;flex:1"><div class="t">${esc(tr)}</div><div class="a">${rsB(esc(ar))}</div></div></div>`;
   const nT=RS.reduce((a,x)=>a+x.T.length,0), nP=RS.reduce((a,x)=>a+x.P.length,0);
   el.innerHTML=`
   <div><h1 class="sec-title">المعاملات الرسمية</h1><p class="muted" style="margin:4px 0 0">${nT} مصطلحاً و${nP} جملة جاهزة للدوائر الحكومية والمستشفى والبنك وغيرها. اضغط أي سطر لتسمع نطقه.</p></div>
@@ -2862,9 +2863,10 @@ function vResmi(el){
   <p class="muted" style="font-size:12.5px;margin:0">هذا دليل لغوي للتدريب، وليس استشارة قانونية. الإجراءات والأوراق المطلوبة قد تتغيّر، فاسأل الموظف دائماً.</p>`;
   el.querySelectorAll("[data-rs]").forEach(b=>b.onclick=()=>{RSS.sec=b.dataset.rs;stopAudio();render();window.scrollTo({top:0});});
   const mark=i=>el.querySelectorAll(".rs-dl").forEach(r=>r.classList.toggle("on",+r.dataset.dl===i));
-  el.querySelectorAll("[data-dli]").forEach(b=>b.onclick=e=>{e.stopPropagation();const l=s.D.L[+b.dataset.dli];mark(+b.dataset.dli);dlgSpeak(l[1],l[0]);});
-  const pa=$("#rsAllP",el); if(pa) pa.onclick=()=>speakSeq(s.P.map(x=>x[0]));
-  const dd=$("#rsDlg",el); if(dd) dd.onclick=async()=>{const tok0=AUD.token; for(let i=0;i<s.D.L.length;i++){mark(i); await dlgSpeak(s.D.L[i][1],s.D.L[i][0]); if(AUD.token!==tok0+i+1||cur.view!=="resmi") return; await new Promise(r=>setTimeout(r,450));} mark(-1);};
+  el.querySelectorAll("[data-dli]").forEach(b=>b.onclick=e=>{e.stopPropagation();const l=s.D.L[+b.dataset.dli];mark(+b.dataset.dli);dlgSpeak(l[1],l[0],l[0]==="f"?RS_RATE:0);});
+  el.querySelectorAll("[data-rsay]").forEach(b=>b.onclick=e=>{e.stopPropagation();dlgSpeak(b.dataset.rsay,"",RS_RATE);});
+  const pa=$("#rsAllP",el); if(pa) pa.onclick=async()=>{const tok0=AUD.token; for(let i=0;i<s.P.length;i++){await dlgSpeak(s.P[i][0],"",RS_RATE); if(AUD.token!==tok0+i+1||cur.view!=="resmi") return; await new Promise(r=>setTimeout(r,450));}};
+  const dd=$("#rsDlg",el); if(dd) dd.onclick=async()=>{const tok0=AUD.token; for(let i=0;i<s.D.L.length;i++){mark(i); await dlgSpeak(s.D.L[i][1],s.D.L[i][0],s.D.L[i][0]==="f"?RS_RATE:0); if(AUD.token!==tok0+i+1||cur.view!=="resmi") return; await new Promise(r=>setTimeout(r,450));} mark(-1);};
 }
 const VZS={cat:"how",hide:false,quiz:null,form:false};
 function vzItems(cat){
@@ -3481,7 +3483,7 @@ async function dlgClip(key){
 // g: "m" | "f" for a dialogue line, "" for a single word
 const F_RATE=0.93;
 async function dlgSpeak(text,g,rate){
-  if(!text) return; unlockAudio(); stopAudio(); const tok=AUD.token; AUD.rate=rate||(g==="f"?F_RATE:1); AUD.soft=!rate&&g==="f"; /* the woman's recordings a little slower (Kamal, 28 Dec), pitch kept */
+  if(!text) return; unlockAudio(); stopAudio(); const tok=AUD.token; AUD.rate=rate||(g==="f"?F_RATE:1); AUD.soft=(!rate&&g==="f")||rate===RS_RATE; /* the woman's recordings a little slower (Kamal, 28 Dec), pitch kept */
   try{ const mk=(g?g+"|":"")+normKey(text); if(typeof MY!=="undefined"&&MY.aud[mk]) return await playBuf(b64ab(MY.aud[mk]),tok); }catch(e){}
   try{ const c=await dlgClip((g?g+"|":"")+normKey(text)); if(tok!==AUD.token) return; if(c) return await playBuf(c,tok); }catch(e){}
   try{ const c=await clipFor(text); if(tok!==AUD.token) return; if(c) return await playBuf(c,tok); }catch(e){}

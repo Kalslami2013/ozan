@@ -2857,6 +2857,12 @@ const RS_SOK={id:"sok",t:"السوق والمحلات",ic:"🛒",d:"البقال
  P:[["Bu ne kadar?","بكم هذا؟"],["Bir kilo domates istiyorum.","أريد كيلو طماطم."],["Daha ucuzu var mı?","هل يوجد أرخص منه؟"],["Kartla ödeyebilir miyim?","هل أستطيع الدفع بالبطاقة؟"],["Bunu iade etmek istiyorum.","أريد أن أرجع هذا."],["Bunu değiştirebilir miyim?","هل أستطيع أن أبدّل هذا؟"],["Daha büyük bedeni var mı?","هل يوجد مقاس أكبر؟"]]};
 const RS_TAKE=[["pasaport","جواز السفر"],["ikamet kartı","بطاقة الإقامة"],["randevu belgesi","ورقة الموعد"],["fotokopiler","صور الأوراق"],["vesikalık fotoğraf","صورة شخصية"]];
 RS.splice(RS.findIndex(x=>x.id==="dig"),0,RS_SOK);
+const RS_UL={id:"ula",t:"المواصلات",ic:"🚌",d:"الدولموش والتاكسي والحافلة والمترو: كيف تسأل، وكيف تدفع، وكيف تنزل.",
+ tip:"في <b>الحافلة والمتروبوس</b> لا تكلّم السائق للنزول: اضغط الزر المكتوب عليه <b>DUR</b> (قف) قبل المحطة. في <b>الدولموش والتاكسي</b> قل: Müsait bir yerde, lütfen.",
+ T:[["otobüs","حافلة"],["metrobüs","متروبوس"],["metro","مترو"],["tramvay","ترام"],["vapur","عبّارة بحرية"],["dolmuş","دولموش (ميكروباص)"],["minibüs","ميني باص"],["taksi","تاكسي"],["durak","محطة"],["istasyon","محطة (قطار أو مترو)"],["aktarma","تبديل الخط"],["hat","خط"],["İstanbulkart","بطاقة المواصلات في إسطنبول"],["bakiye","الرصيد"],["dolum","تعبئة الرصيد"],["şoför","السائق"],["müsait bir yer","مكان مناسب (للنزول)"],["sağ","يمين"],["sol","يسار"],["düz","مستقيم"],["köprü","جسر"],["ışıklar","إشارة المرور"],["taksimetre","عدّاد التاكسي"],["son durak","آخر محطة"]],
+ P:[["Müsait bir yerde inebilir miyim?","هل أنزل في مكان مناسب؟"],["Müsait bir yerde, lütfen.","في مكان مناسب، من فضلك."],["Burada inebilir miyim?","هل أنزل هنا؟"],["Şurada durur musunuz?","هل تتوقف هناك؟"],["İnecek var!","يوجد من سينزل!"],["Bir sonraki durakta ineceğim.","سأنزل في المحطة القادمة."],["Taksim'e geldik mi?","هل وصلنا إلى تقسيم؟"],["Bu otobüs Taksim'e gidiyor mu?","هل تذهب هذه الحافلة إلى تقسيم؟"],["Hangi durakta inmeliyim?","في أي محطة يجب أن أنزل؟"],["Kartıma para yüklemek istiyorum.","أريد أن أشحن بطاقتي."],["Taksimetreyi açar mısınız?","هل تشغّل العدّاد؟"],["Bu adrese gitmek istiyorum.","أريد أن أذهب إلى هذا العنوان."],["Ne kadar tutar?","كم تكلّف؟"],["Biraz yavaş gider misiniz?","هل تمشي ببطء قليلاً؟"]]};
+const RS_UL_Q=[["Nereye gidiyorsunuz?","إلى أين تذهب؟","Taksim'e gidiyorum.","أذهب إلى تقسيم."],["Nerede ineceksiniz?","أين ستنزل؟","Bir sonraki durakta ineceğim.","سأنزل في المحطة القادمة."],["Burası uygun mu?","هل هذا المكان مناسب؟","Evet, burası uygun, teşekkürler.","نعم، هذا مناسب، شكراً."],["Kartınızda bakiye yok.","لا رصيد في بطاقتك.","Nereden yükleyebilirim?","من أين أشحنها؟"],["Hangi adrese?","إلى أي عنوان؟","Bu adrese, lütfen.","إلى هذا العنوان، من فضلك."],["Köprüden mi gidelim, tünelden mi?","هل نذهب من الجسر أم من النفق؟","Hangisi daha hızlıysa.","أيهما أسرع."],["Nakit mi ödeyeceksiniz, kartla mı?","ستدفع نقداً أم بالبطاقة؟","Nakit ödeyeceğim.","سأدفع نقداً."],["Paranın üstü kalsın mı?","هل أبقي الباقي؟","Evet, üstü kalsın.","نعم، احتفظ بالباقي."],["Aktarma yapmanız lazım.","يجب أن تبدّل الخط.","Hangi durakta aktarma yapacağım?","في أي محطة أبدّل؟"],["Biraz bekler misiniz?","هل تنتظر قليلاً؟","Tabii, beklerim.","طبعاً، أنتظر."]];
+RS.splice(RS.findIndex(x=>x.id==="sok"),0,RS_UL); RS_Q.ula=RS_UL_Q;
 const RSS={sec:"gen"};
 const RSQ={run:0,i:-1}, RSQ_WAIT=3;
 function rsQstop(){RSQ.run=0;RSQ.i=-1;stopAudio();}
@@ -2876,7 +2882,7 @@ async function rsQrun(id){
 
 const RS_RATE=0.86; /* the woman in this section a little slower again (Kamal, 30 Dec); the man stays at normal speed */
 /* Latin words inside Arabic text keep their own direction (e-Devlet, Göç İdaresi) */
-const rsB=s=>s.replace(/[A-Za-zÇĞİÖŞÜçğıöşü][A-Za-zÇĞİÖŞÜçğıöşü'-]*(?: [A-Za-zÇĞİÖŞÜçğıöşü][A-Za-zÇĞİÖŞÜçğıöşü'-]*)*/g,m=>m.length<2?m:`<bdi dir="ltr" style="white-space:nowrap">${m}</bdi>`);
+const rsB=s=>s.replace(/[A-Za-zÇĞİÖŞÜçğıöşü][A-Za-zÇĞİÖŞÜçğıöşü'-]*(?:,? [A-Za-zÇĞİÖŞÜçğıöşü][A-Za-zÇĞİÖŞÜçğıöşü'-]*)*\.?/g,m=>m.length<2?m:`<bdi dir="ltr"${m.length<20?' style="white-space:nowrap"':''}>${m}</bdi>`);
 function vResmi(el){
   const s=RS.find(x=>x.id===RSS.sec)||RS[0];
   const row=(tr,ar)=>`<div class="ex"><button class="speak" data-rsay="${esc(tr)}" aria-label="استمع">${IC.spk}</button><div style="min-width:0;flex:1"><div class="t">${esc(tr)}</div><div class="a">${rsB(esc(ar))}</div></div></div>`;

@@ -2882,7 +2882,7 @@ function vResmi(el){
   const row=(tr,ar)=>`<div class="ex"><button class="speak" data-rsay="${esc(tr)}" aria-label="استمع">${IC.spk}</button><div style="min-width:0;flex:1"><div class="t">${esc(tr)}</div><div class="a">${rsB(esc(ar))}</div></div></div>`;
   const nT=RS.reduce((a,x)=>a+x.T.length,0), nP=RS.reduce((a,x)=>a+x.P.length,0);
   el.innerHTML=`
-  <div><h1 class="sec-title">المعاملات الرسمية</h1><p class="muted" style="margin:4px 0 0">${nT} مصطلحاً و${nP} جملة جاهزة للدوائر الحكومية والمستشفى والبنك وغيرها. اضغط أي سطر لتسمع نطقه.</p></div>
+  <div><h1 class="sec-title">المعاملات الرسمية</h1><p class="muted" style="margin:4px 0 0">${Object.values(RS_Q).reduce((a,l)=>a+l.length,0)} سؤالاً قد تُطرح عليك مع أجوبتها، و${nT} مصطلحاً و${nP} جملة جاهزة، للدوائر الحكومية والمستشفى والسوق وغيرها. اضغط أي سطر لتسمع نطقه.</p></div>
   <div class="cats">${RS.map(x=>`<button class="cat" aria-pressed="${x.id===s.id}" data-rs="${x.id}">${x.ic} ${x.t}</button>`).join("")}</div>
   <section class="card" style="display:grid;gap:6px"><div class="eyebrow">${s.ic} ${esc(s.t)}</div><p style="margin:0">${rsB(esc(s.d))}</p>${s.tip?`<p class="muted" style="margin:0;font-size:14px">${rsB(s.tip)}</p>`:""}</section>
   ${(RS_Q[s.id]||[]).length?`<section class="card" style="display:grid;gap:4px"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><div class="eyebrow">أسئلة قد تُطرح عليك (${RS_Q[s.id].length})</div><button class="btn sm pri" id="rsQrun">${RSQ.run?"■ إيقاف":"▶ تدرّب: سؤال ثم جواب"}</button></div>

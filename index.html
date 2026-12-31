@@ -2858,7 +2858,7 @@ const RS_SOK={id:"sok",t:"السوق والمحلات",ic:"🛒",d:"البقال
 const RS_TAKE=[["pasaport","جواز السفر"],["ikamet kartı","بطاقة الإقامة"],["randevu belgesi","ورقة الموعد"],["fotokopiler","صور الأوراق"],["vesikalık fotoğraf","صورة شخصية"]];
 RS.splice(RS.findIndex(x=>x.id==="dig"),0,RS_SOK);
 const RSS={sec:"gen"};
-const RSQ={run:0,i:-1}, RSQ_WAIT=5;
+const RSQ={run:0,i:-1}, RSQ_WAIT=3;
 function rsQstop(){RSQ.run=0;RSQ.i=-1;stopAudio();}
 async function rsQrun(id){
   const L=RS_Q[id]||[], run=++RSQ.run_n||(RSQ.run_n=1); RSQ.run=run;

@@ -331,6 +331,7 @@ td.tr{text-align:left;font-weight:600}
 .vz-cheat span{font-size:12.5px;color:var(--muted)}
 .vz-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
 .vz-hr{border:0;border-top:1px solid var(--line);margin:6px 0;width:100%}
+.rlx-it{width:100%;border:1px solid var(--line);border-radius:12px;background:none;padding:10px 12px;gap:12px;color:inherit;font:inherit;cursor:pointer}.rlx-it.on{border-color:var(--turq);background:var(--soft-turq)}.rlx-now{min-height:92px;display:grid;gap:6px;align-content:center;text-align:center}.rlx-now .t{font-size:21px;font-weight:600}
 .rs-q{border-bottom:1px dashed var(--line);padding:4px 0}.rs-q:last-child{border-bottom:0}.rs-q .rs-ans{border:0;padding-top:2px;margin-inline-start:22px}.rs-q.on{background:var(--soft-turq);border-radius:10px}
 .an-line.on,.rs-dl.on{background:var(--soft-turq);border-radius:10px}
 .srch-box{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--cobalt);border-radius:14px;padding:4px 12px}
@@ -2287,7 +2288,7 @@ function render(){
   if(typeof MK!=="undefined"&&MK.run&&!(cur.view==="vatan"&&VZS.mock)) mkStop();
   navRender(); hdr();
   const m=$("#main");
-  const v={home:vHome,lessons:vLessons,lesson:vLesson,unit:vUnit,vocab:vVocab,practice:vPractice,tutor:vTutor,dialogs:vDialogs,dialog:vDialog,stories:vStories,story:vStory,grows:vGrows,grow:vGrow,a2l:vA2L,tools:vTools,settings:vSettings,vatan:vVatan,resmi:vResmi,search:vSearch}[cur.view]||vHome;
+  const v={home:vHome,lessons:vLessons,lesson:vLesson,unit:vUnit,vocab:vVocab,practice:vPractice,tutor:vTutor,dialogs:vDialogs,dialog:vDialog,stories:vStories,story:vStory,grows:vGrows,grow:vGrow,a2l:vA2L,tools:vTools,settings:vSettings,vatan:vVatan,resmi:vResmi,relax:vRelax,search:vSearch}[cur.view]||vHome;
   m.innerHTML=""; const el=document.createElement("div"); el.className="view"; m.appendChild(el); v(el);
 }
 
@@ -2348,6 +2349,10 @@ function vHome(el){
   <button class="action" data-go="vatan">
     <div class="ic" style="background:var(--soft-bole);color:var(--bole)">${IC.flag}</div>
     <div style="min-width:0"><span>جديد</span><b>مقابلة الجنسية التركية</b><span>الأسئلة الشائعة مع الأجوبة والنطق ومقابلة تجريبية</span></div>
+  </button>
+  <button class="action" data-go="relax">
+    <div class="ic" style="background:var(--soft-turq);color:var(--turq);font-size:20px">🎧</div>
+    <div style="min-width:0"><span>جديد</span><b>استمع واسترخِ</b><span>الحوارات والأسئلة كلها بالصوت متتابعة، تعمل والشاشة مقفلة، مع مؤقت للنوم</span></div>
   </button>
   <button class="action" data-go="resmi">
     <div class="ic" style="background:var(--soft-turq);color:var(--turq);font-size:20px">🏛️</div>
@@ -2910,6 +2915,55 @@ function vResmi(el){
   el.querySelectorAll("[data-rsay]").forEach(b=>b.onclick=e=>{e.stopPropagation();const t=b.dataset.rsay;dlgSpeak(t,"",/\s/.test(t.trim())?RS_RATE:0);}); /* a single short word plays at normal speed: some iPhones stay silent on a slowed very short clip */
   const pa=$("#rsAllP",el); if(pa) pa.onclick=async()=>{const tok0=AUD.token; for(let i=0;i<s.P.length;i++){await dlgSpeak(s.P[i][0],"",RS_RATE); if(AUD.token!==tok0+i+1||cur.view!=="resmi") return; await new Promise(r=>setTimeout(r,450));}};
   const dd=$("#rsDlg",el); if(dd) dd.onclick=async()=>{const tok0=AUD.token; for(let i=0;i<s.D.L.length;i++){mark(i); await dlgSpeak(s.D.L[i][1],s.D.L[i][0],s.D.L[i][0]==="f"?RS_RATE:0); if(AUD.token!==tok0+i+1||cur.view!=="resmi") return; await new Promise(r=>setTimeout(r,450));} mark(-1);};
+}
+/* «استمع واسترخِ» (Kamal, 1 Jan 2027): one long mp3 per list, so the iPhone keeps playing with the screen locked. Turkish only. */
+const RLX={a:null,idx:null,id:null,sleep:0,start:0,played:0,last:0,rate:1};
+const RLX_L=[["lz-all","🎧","الكل","كل ما يلي متتابعاً"],["lz-dlg","💬","الحوارات","حوارات أوزان العشرون وحوارات منهج A2"],["lz-vat","🇹🇷","مقابلة الجنسية","أسئلة اللجنة مع أجوبتها، والنشيد"],["lz-goc","🛂","الهجرة والجنسية والنفوس","أسئلة الشباك المتوقعة مع أجوبتها"],["lz-life","🏥","المستشفى والسوق والمواصلات","أسئلة الطبيب والبائع والسائق مع أجوبتها"],["lz-st","📖","القصص","القصص المسموعة"]];
+async function rlxIdx(){if(!RLX.idx){try{RLX.idx=await (await fetch(DLG_DIR+"listen.json")).json();}catch(e){RLX.idx={};}} return RLX.idx;}
+function rlxEl(){if(!RLX.a){const a=new Audio();a.setAttribute("playsinline","");a.preload="auto";a.loop=true;
+  a.addEventListener("timeupdate",rlxTick);a.addEventListener("play",rlxUi);a.addEventListener("pause",rlxUi);RLX.a=a;} return RLX.a;}
+function rlxTick(){
+  const a=RLX.a; if(!a) return; const t=a.currentTime;
+  if(!a.paused){const d=t-RLX.last; if(d>0&&d<3) RLX.played+=d;} RLX.last=t;
+  if(RLX.sleep&&RLX.played>=RLX.sleep*60){a.pause(); RLX.sleep=0; rlxUi(); return;}
+  if(cur.view!=="relax") return;
+  const L=(RLX.idx&&RLX.idx[RLX.id]||{}).segs||[]; let lo=0,hi=L.length-1,k=-1; while(lo<=hi){const m=(lo+hi)>>1; if(L[m][0]<=t+0.05){k=m;lo=m+1;}else hi=m-1;}
+  const tr=document.getElementById("rlxTr"), ar=document.getElementById("rlxAr"), pr=document.getElementById("rlxPr");
+  if(tr&&k>=0&&tr.dataset.k!==String(k)){tr.dataset.k=k; tr.textContent=L[k][1]; if(ar) ar.textContent=L[k][2];}
+  if(pr&&a.duration) pr.style.width=(t/a.duration*100)+"%";
+  const sl=document.getElementById("rlxLeft"); if(sl) sl.textContent=RLX.sleep?`يتوقف بعد ${Math.max(0,Math.ceil(RLX.sleep-RLX.played/60))} دقيقة`:"";
+}
+function rlxUi(){if(cur.view!=="relax") return; const b=document.getElementById("rlxPlay"); if(b) b.textContent=RLX.a&&!RLX.a.paused?"⏸ إيقاف مؤقت":"▶ تشغيل"; document.querySelectorAll("[data-rlx]").forEach(x=>x.classList.toggle("on",x.dataset.rlx===RLX.id));}
+async function rlxPlay(id){
+  stopAudio(); unlockAudio(); const a=rlxEl(); await rlxIdx();
+  if(RLX.id!==id){RLX.id=id; a.src=DLG_DIR+id+".mp3"; RLX.last=0;}
+  try{a.preservesPitch=a.webkitPreservesPitch=true; a.defaultPlaybackRate=a.playbackRate=RLX.rate;}catch(e){}
+  RLX.played=0;
+  try{await a.play();}catch(e){toast("اضغط تشغيل مرة أخرى",2500);}
+  try{const it=RLX_L.find(x=>x[0]===id); if("mediaSession" in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:it[2],artist:"أوزان · استمع واسترخِ",album:"Ozan"});}}catch(e){}
+  rlxUi(); rlxTick();
+}
+function vRelax(el){
+  const a=RLX.a, on=a&&!a.paused;
+  el.innerHTML=`
+  <div><h1 class="sec-title">🎧 استمع واسترخِ</h1><p class="muted" style="margin:4px 0 0">اختر قائمة واضغط تشغيل، واتركها تعمل وأنت مسترخٍ أو قبل النوم. تعمل والشاشة مقفلة، وتعيد نفسها حين تنتهي. الصوت بالتركية فقط، والترجمة تظهر هنا على الشاشة.</p></div>
+  <section class="card" style="display:grid;gap:6px">${RLX_L.map(x=>`<button class="row rlx-it${RLX.id===x[0]?" on":""}" data-rlx="${x[0]}"><span style="font-size:22px">${x[1]}</span><span style="flex:1;min-width:0;text-align:right"><b>${x[2]}</b><br><span class="muted" style="font-size:13px">${x[3]}</span></span><span class="muted" style="font-size:12.5px" data-rd="${x[0]}"></span></button>`).join("")}</section>
+  <section class="card" style="display:grid;gap:10px">
+    <div class="rlx-now"><div class="t" id="rlxTr" dir="ltr">${RLX.id?"…":"اختر قائمة من الأعلى"}</div><div class="a" id="rlxAr"></div></div>
+    <div class="progress"><i id="rlxPr" style="width:0"></i></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn pri" id="rlxPlay">${on?"⏸ إيقاف مؤقت":"▶ تشغيل"}</button><button class="btn" id="rlxBack">↺ 15 ث</button><button class="btn" id="rlxStop">■ إيقاف</button></div>
+    <div class="row" style="gap:6px;flex-wrap:wrap;justify-content:center"><span class="muted" style="font-size:13px">مؤقت النوم:</span>${[0,15,30,60].map(m=>`<button class="cat" aria-pressed="${RLX.sleep===m}" data-sl="${m}">${m?m+" دقيقة":"بلا مؤقت"}</button>`).join("")}</div>
+    <div class="row" style="gap:6px;flex-wrap:wrap;justify-content:center"><span class="muted" style="font-size:13px">السرعة:</span>${[[1,"عادية"],[0.9,"أبطأ قليلاً"]].map(r=>`<button class="cat" aria-pressed="${RLX.rate===r[0]}" data-rr="${r[0]}">${r[1]}</button>`).join("")}</div>
+    <p class="muted" id="rlxLeft" style="margin:0;text-align:center;font-size:13px"></p>
+    <p class="muted" style="margin:0;font-size:12.5px">أول تشغيل لكل قائمة يحتاج الإنترنت لتنزيلها، ثم تُحفظ في هاتفك. على الآيفون يمكنك الإيقاف والتشغيل من شاشة القفل.</p>
+  </section>`;
+  el.querySelectorAll("[data-rlx]").forEach(b=>b.onclick=()=>rlxPlay(b.dataset.rlx));
+  $("#rlxPlay",el).onclick=()=>{if(!RLX.id) return rlxPlay("lz-all"); if(RLX.a.paused) rlxPlay(RLX.id); else RLX.a.pause();};
+  $("#rlxBack",el).onclick=()=>{if(RLX.a) RLX.a.currentTime=Math.max(0,RLX.a.currentTime-15);};
+  $("#rlxStop",el).onclick=()=>{if(RLX.a){RLX.a.pause(); RLX.a.currentTime=0;} rlxUi();};
+  el.querySelectorAll("[data-sl]").forEach(b=>b.onclick=()=>{RLX.sleep=+b.dataset.sl; RLX.played=0; el.querySelectorAll("[data-sl]").forEach(x=>x.setAttribute("aria-pressed",x===b)); rlxTick();});
+  el.querySelectorAll("[data-rr]").forEach(b=>b.onclick=()=>{RLX.rate=+b.dataset.rr; if(RLX.a){try{RLX.a.preservesPitch=RLX.a.webkitPreservesPitch=true; RLX.a.playbackRate=RLX.rate;}catch(e){}} el.querySelectorAll("[data-rr]").forEach(x=>x.setAttribute("aria-pressed",x===b));});
+  rlxIdx().then(ix=>{el.querySelectorAll("[data-rd]").forEach(s=>{const d=ix[s.dataset.rd]; if(d) s.textContent=Math.round(d.dur/60)+" د";}); rlxTick();});
 }
 const VZS={cat:"how",hide:false,quiz:null,form:false};
 function vzItems(cat){
@@ -5142,7 +5196,7 @@ function vSettings(el){
   }catch(e){setTimeout(()=>toast("الرابط غير صالح",3500),600);}
   try{history.replaceState(null,"",location.pathname+"#vatan");}catch(e){}
 })();
-(function(){const h=(location.hash||"").replace("#",""); if(TABS.some(t=>t[0]===h)||h==="settings") cur.view=h; else if(h==="vatan"||h==="resmi") cur.view=h; render();})();
+(function(){const h=(location.hash||"").replace("#",""); if(TABS.some(t=>t[0]===h)||h==="settings") cur.view=h; else if(h==="vatan"||h==="resmi"||h==="relax") cur.view=h; render();})();
 </script>
 
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>

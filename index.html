@@ -2917,7 +2917,7 @@ function vResmi(el){
   const dd=$("#rsDlg",el); if(dd) dd.onclick=async()=>{const tok0=AUD.token; for(let i=0;i<s.D.L.length;i++){mark(i); await dlgSpeak(s.D.L[i][1],s.D.L[i][0],s.D.L[i][0]==="f"?RS_RATE:0); if(AUD.token!==tok0+i+1||cur.view!=="resmi") return; await new Promise(r=>setTimeout(r,450));} mark(-1);};
 }
 /* «استمع واسترخِ» (Kamal, 1 Jan 2027): one long mp3 per list, so the iPhone keeps playing with the screen locked. Turkish only. */
-const RLX_V="2"; /* bump when the lz files are rebuilt */
+const RLX_V="3"; /* bump when the lz files are rebuilt */
 const RLX={a:null,idx:null,id:null,sleep:0,start:0,played:0,last:0,rate:1};
 const RLX_L=[["lz-all","🎧","الكل","كل ما يلي متتابعاً"],["lz-dlg","💬","الحوارات","حوارات أوزان العشرون وحوارات منهج A2"],["lz-vat","🇹🇷","مقابلة الجنسية","أسئلة اللجنة مع أجوبتها، والنشيد"],["lz-goc","🛂","الهجرة والجنسية والنفوس","أسئلة الشباك المتوقعة مع أجوبتها"],["lz-life","🏥","المستشفى والسوق والمواصلات","أسئلة الطبيب والبائع والسائق مع أجوبتها"],["lz-st","📖","القصص","القصص المسموعة"]];
 async function rlxIdx(){if(!RLX.idx){try{RLX.idx=await (await fetch(DLG_DIR+"listen.json?v="+RLX_V)).json();}catch(e){RLX.idx={};}} return RLX.idx;}

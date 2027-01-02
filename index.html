@@ -331,7 +331,7 @@ td.tr{text-align:left;font-weight:600}
 .vz-cheat span{font-size:12.5px;color:var(--muted)}
 .vz-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
 .vz-hr{border:0;border-top:1px solid var(--line);margin:6px 0;width:100%}
-.rlx-it{width:100%;border:1px solid var(--line);border-radius:12px;background:none;padding:10px 12px;gap:12px;color:inherit;font:inherit;cursor:pointer}.rlx-it.on{border-color:var(--turq);background:var(--soft-turq)}.rlx-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rlx-nav .btn{font-size:14px;padding:10px 6px}.rlx-now{min-height:92px;display:grid;gap:6px;align-content:center;text-align:center}.rlx-now .t{font-size:21px;font-weight:600}
+.rlx-it{width:100%;border:1px solid var(--line);border-radius:12px;background:none;padding:10px 12px;gap:12px;color:inherit;font:inherit;cursor:pointer}.rlx-it.on{border-color:var(--turq);background:var(--soft-turq)}.rlx-step{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.rlx-step .btn{font-size:20px;font-weight:700;padding:14px 0;min-height:56px}.rlx-step .btn{display:flex;flex-direction:column;align-items:center;gap:0;line-height:1.1}.rlx-step small{font-size:11.5px;font-weight:400;opacity:.8}.rlx-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rlx-nav .btn{font-size:14px;padding:10px 6px}.rlx-now{min-height:92px;display:grid;gap:6px;align-content:center;text-align:center}.rlx-now .t{font-size:21px;font-weight:600}
 .rs-q{border-bottom:1px dashed var(--line);padding:4px 0}.rs-q:last-child{border-bottom:0}.rs-q .rs-ans{border:0;padding-top:2px;margin-inline-start:22px}.rs-q.on{background:var(--soft-turq);border-radius:10px}
 .an-line.on,.rs-dl.on{background:var(--soft-turq);border-radius:10px}
 .srch-box{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--cobalt);border-radius:14px;padding:4px 12px}
@@ -2917,9 +2917,10 @@ function vResmi(el){
   const dd=$("#rsDlg",el); if(dd) dd.onclick=async()=>{const tok0=AUD.token; for(let i=0;i<s.D.L.length;i++){mark(i); await dlgSpeak(s.D.L[i][1],s.D.L[i][0],s.D.L[i][0]==="f"?RS_RATE:0); if(AUD.token!==tok0+i+1||cur.view!=="resmi") return; await new Promise(r=>setTimeout(r,450));} mark(-1);};
 }
 /* «استمع واسترخِ» (Kamal, 1 Jan 2027): one long mp3 per list, so the iPhone keeps playing with the screen locked. Turkish only. */
+const RLX_V="2"; /* bump when the lz files are rebuilt */
 const RLX={a:null,idx:null,id:null,sleep:0,start:0,played:0,last:0,rate:1};
 const RLX_L=[["lz-all","🎧","الكل","كل ما يلي متتابعاً"],["lz-dlg","💬","الحوارات","حوارات أوزان العشرون وحوارات منهج A2"],["lz-vat","🇹🇷","مقابلة الجنسية","أسئلة اللجنة مع أجوبتها، والنشيد"],["lz-goc","🛂","الهجرة والجنسية والنفوس","أسئلة الشباك المتوقعة مع أجوبتها"],["lz-life","🏥","المستشفى والسوق والمواصلات","أسئلة الطبيب والبائع والسائق مع أجوبتها"],["lz-st","📖","القصص","القصص المسموعة"]];
-async function rlxIdx(){if(!RLX.idx){try{RLX.idx=await (await fetch(DLG_DIR+"listen.json")).json();}catch(e){RLX.idx={};}} return RLX.idx;}
+async function rlxIdx(){if(!RLX.idx){try{RLX.idx=await (await fetch(DLG_DIR+"listen.json?v="+RLX_V)).json();}catch(e){RLX.idx={};}} return RLX.idx;}
 function rlxEl(){if(!RLX.a){const a=new Audio();a.setAttribute("playsinline","");a.preload="auto";a.loop=true;
   a.addEventListener("timeupdate",rlxTick);a.addEventListener("play",rlxUi);a.addEventListener("pause",rlxUi);RLX.a=a;} return RLX.a;}
 function rlxTick(){
@@ -2942,13 +2943,13 @@ function rlxSent(dir){const a=RLX.a; if(!a||!RLX.idx) return; const L=(RLX.idx[R
 function rlxUi(){if(cur.view!=="relax") return; const b=document.getElementById("rlxPlay"); if(b) b.textContent=RLX.a&&!RLX.a.paused?"⏸ إيقاف مؤقت":"▶ تشغيل"; document.querySelectorAll("[data-rlx]").forEach(x=>x.classList.toggle("on",x.dataset.rlx===RLX.id));}
 async function rlxPlay(id){
   stopAudio(); unlockAudio(); const a=rlxEl(); await rlxIdx();
-  if(RLX.id!==id){RLX.id=id; a.src=DLG_DIR+id+".mp3"; RLX.last=0;}
+  if(RLX.id!==id){RLX.id=id; a.src=DLG_DIR+id+".mp3?v="+RLX_V; RLX.last=0;}
   try{a.preservesPitch=a.webkitPreservesPitch=true; a.defaultPlaybackRate=a.playbackRate=RLX.rate;}catch(e){}
   RLX.played=0;
   try{await a.play();}catch(e){toast("اضغط تشغيل مرة أخرى",2500);}
   try{const it=RLX_L.find(x=>x[0]===id); if("mediaSession" in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:it[2],artist:"أوزان · استمع واسترخِ",album:"Ozan"});
     const ms=navigator.mediaSession,H=(n,f)=>{try{ms.setActionHandler(n,f);}catch(e){}};
-    H("seekbackward",d=>rlxSeek(a.currentTime-((d&&d.seekOffset)||15))); H("seekforward",d=>rlxSeek(a.currentTime+((d&&d.seekOffset)||15)));
+    H("seekbackward",d=>rlxSeek(a.currentTime-((d&&d.seekOffset)||5))); H("seekforward",d=>rlxSeek(a.currentTime+((d&&d.seekOffset)||5)));
     H("previoustrack",()=>rlxSent(-1)); H("nexttrack",()=>rlxSent(1)); H("seekto",d=>{if(d&&d.seekTime!=null) rlxSeek(d.seekTime);});
     H("play",()=>a.play()); H("pause",()=>a.pause());}}catch(e){}
   rlxUi(); rlxTick();
@@ -2962,7 +2963,9 @@ function vRelax(el){
     <div class="rlx-now"><div class="t" id="rlxTr" dir="ltr">${RLX.id?"…":"اختر قائمة من الأعلى"}</div><div class="a" id="rlxAr"></div></div>
     <input type="range" id="rlxPr" min="0" max="1000" value="0" dir="ltr" style="width:100%;accent-color:var(--turq)" aria-label="موضع التسجيل"><div class="muted" id="rlxTm" dir="ltr" style="text-align:center;font-size:13px;margin-top:-6px">0:00</div>
     <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn pri" id="rlxPlay">${on?"⏸ إيقاف مؤقت":"▶ تشغيل"}</button><button class="btn" id="rlxStop">■ إيقاف</button></div>
-    <div class="rlx-nav"><button class="btn" id="rlxPrev">⏮ الجملة السابقة</button><button class="btn" id="rlxNext">الجملة التالية ⏭</button><button class="btn" id="rlxBack">↺ رجوع 15 ث</button><button class="btn" id="rlxFwd">تقديم 15 ث ↻</button></div>
+    <div class="rlx-nav"><button class="btn" id="rlxPrev">⏮ الجملة السابقة</button><button class="btn" id="rlxNext">الجملة التالية ⏭</button></div>
+    <div class="rlx-step"><button class="btn" data-sk="-5"><b>5</b><small>⟲ رجوع</small></button><button class="btn" data-sk="-2"><b>2</b><small>⟲ رجوع</small></button><button class="btn" data-sk="2"><b>2</b><small>تقديم ⟳</small></button><button class="btn" data-sk="5"><b>5</b><small>تقديم ⟳</small></button></div>
+    <p class="muted" style="margin:-4px 0 0;text-align:center;font-size:12.5px">بالثواني: اضغط «رجوع» لتسمع الجملة مرة ثانية</p>
     <div class="row" style="gap:6px;flex-wrap:wrap;justify-content:center"><span class="muted" style="font-size:13px">مؤقت النوم:</span>${[0,15,30,60].map(m=>`<button class="cat" aria-pressed="${RLX.sleep===m}" data-sl="${m}">${m?m+" دقيقة":"بلا مؤقت"}</button>`).join("")}</div>
     <div class="row" style="gap:6px;flex-wrap:wrap;justify-content:center"><span class="muted" style="font-size:13px">السرعة:</span>${[[1,"عادية"],[0.9,"أبطأ قليلاً"]].map(r=>`<button class="cat" aria-pressed="${RLX.rate===r[0]}" data-rr="${r[0]}">${r[1]}</button>`).join("")}</div>
     <p class="muted" id="rlxLeft" style="margin:0;text-align:center;font-size:13px"></p>
@@ -2970,8 +2973,7 @@ function vRelax(el){
   </section>`;
   el.querySelectorAll("[data-rlx]").forEach(b=>b.onclick=()=>rlxPlay(b.dataset.rlx));
   $("#rlxPlay",el).onclick=()=>{if(!RLX.id) return rlxPlay("lz-all"); if(RLX.a.paused) rlxPlay(RLX.id); else RLX.a.pause();};
-  $("#rlxBack",el).onclick=()=>{if(RLX.a) rlxSeek(RLX.a.currentTime-15);};
-  $("#rlxFwd",el).onclick=()=>{if(RLX.a) rlxSeek(RLX.a.currentTime+15);};
+  el.querySelectorAll("[data-sk]").forEach(b=>b.onclick=()=>{if(RLX.a&&RLX.id) rlxSeek(RLX.a.currentTime+(+b.dataset.sk));});
   $("#rlxPrev",el).onclick=()=>rlxSent(-1); $("#rlxNext",el).onclick=()=>rlxSent(1);
   const sk=$("#rlxPr",el); sk.oninput=()=>{RLX.drag=1; const a=RLX.a; const tm=$("#rlxTm",el); if(a&&a.duration&&tm) tm.textContent=rlxFmt(sk.value/1000*a.duration)+" / "+rlxFmt(a.duration);};
   sk.onchange=()=>{RLX.drag=0; const a=RLX.a; if(a&&a.duration) rlxSeek(sk.value/1000*a.duration);};
